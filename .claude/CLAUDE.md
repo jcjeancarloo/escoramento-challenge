@@ -23,3 +23,40 @@ When sources conflict or a material requirement is ambiguous, explain the confli
 - Preserve user changes. Never run destructive Git, database, cloud, or deployment operations without explicit authorization.
 - Keep secrets and real personal data out of the repository.
 - The final README must include the requested `Uso de IA` disclosure, including tools used and how generated output was reviewed and validated.
+
+## Versioning Rule (Mandatory)
+**You are responsible for versioning each phase of implementation. Do not leave versioning for the end of the project.**
+
+### Mandatory development cycle rule
+1. Consult the project scope and planning to identify implementation phases.
+2. Work on one phase at a time.
+3. Upon completing a phase, stop implementation and commit exclusively the files belonging to that phase.
+4. Push immediately to `origin master`.
+5. Confirm the commit hash and verify the remote received the update.
+6. Only then start the next phase.
+
+### Versioning rules
+- Each phase must generate its own commit.
+- Do not group multiple phases in a single commit.
+- Do not accumulate changes for a single commit at the end.
+- Do not use `git add .` indiscriminately.
+- Do not include `node_modules`, build files, caches, credentials, or sensitive files.
+- Use conventional commit messages.
+- Do not use absence of global validation or final tests as justification to delay a phase checkpoint. Full project validation will happen later.
+
+### Execution responsibility
+You must execute Git commands directly via the terminal available in Claude Code.
+
+If a Bash action is blocked by approval mode, request the necessary authorization. Do not skip the step, do not continue implementing, and do not claim a commit was made without evidence.
+
+If commit or push fails, stop, present the actual error, and resolve the block before proceeding.
+
+### Current situation
+Before continuing development:
+- Inspect the current Git state.
+- Identify phases already represented by existing files.
+- Make separate commits for phases already sufficiently delimited in current work.
+- Do not rewrite functionality just to produce commits.
+- Do not discard existing changes.
+
+**Completion criterion for each phase: phase implementation finished, commit created, push executed, and hash confirmed. Without this, the next phase does not begin.**

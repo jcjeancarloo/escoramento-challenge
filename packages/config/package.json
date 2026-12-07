@@ -1,0 +1,10 @@
+{
+  "name": "@escoramento/config",
+  "version": "0.0.0",
+  "private": true,
+  "main": "index.js",
+  "files": [
+    "eslint.config.js",
+    "tsconfig.base.json"
+  ]
+}
