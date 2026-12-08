@@ -137,10 +137,10 @@ export class RequestRepository {
     const total = await this.collection.countDocuments({});
     return {
       total,
-      PENDING: counts[0],
-      UNDER_REVIEW: counts[1],
-      APPROVED: counts[2],
-      CANCELLED: counts[3],
+      PENDING: counts[0]!,
+      UNDER_REVIEW: counts[1]!,
+      APPROVED: counts[2]!,
+      CANCELLED: counts[3]!,
     };
   }
 }
