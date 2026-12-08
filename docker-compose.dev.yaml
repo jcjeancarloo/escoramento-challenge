@@ -1,0 +1,179 @@
+version: '3.8'
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: ./apps/api/Dockerfile.dev
+    container_name: escoramento-api-dev
+    command: tsx watch src/main.ts
+    ports:
+      - "3001:3001"
+    environment:
+      - NODE_ENV=development
+      - MONGODB_URI=mongodb://mongodb:27017
+      - MONGODB_DB=escoramento
+      - S3_ENDPOINT=http://minio:9000
+      - AWS_REGION=us-east-1
+      - AWS_ACCESS_KEY_ID=minioadmin
+      - AWS_SECRET_ACCESS_KEY=minioadmin
+      - S3_BUCKET=escoramento
+      - S3_FORCE_PATH_STYLE=true
+      - JWT_SECRET=dev-secret-change-in-production
+      - ADMIN_EMAIL=admin@escoramento.local
+      - ADMIN_PASSWORD_HASH=$$2b$$12$$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S
+      - USE_MOCK_STORAGE=true
+      - PORT=3001
+      - HOST=0.0.0.0
+    depends_on:
+      mongodb:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    volumes:
+      - ./apps/api:/app/apps/api
+      - ./packages/contracts:/app/packages/contracts
+      - ./pnpm-lock.yaml:/app/pnpm-lock.yaml
+      - ./pnpm-workspace.yaml:/app/pnpm-workspace.yaml
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - api_node_modules:/app/node_modules
+      - api_apps_api_node_modules:/app/apps/api/node_modules
+      - api_packages_contracts_node_modules:/app/packages/contracts/node_modules
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/api/src
+          target: /app/apps/api/src
+          ignore:
+            - node_modules/
+            - dist/
+            - tsconfig.tsbuildinfo
+        - action: sync
+          path: ./packages/contracts/src
+          target: /app/packages/contracts/src
+          ignore:
+            - node_modules/
+            - dist/
+            - tsconfig.tsbuildinfo
+        - action: rebuild
+          path: ./apps/api/package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/api/Dockerfile.dev
+
+  web:
+    build:
+      context: .
+      dockerfile: ./apps/web/Dockerfile.dev
+    container_name: escoramento-web-dev
+    command: pnpm dev
+    ports:
+      - "3000:3000"
+    environment:
+      - NODE_ENV=development
+      - NEXT_PUBLIC_API_URL=http://api:3001
+    depends_on:
+      api:
+        condition: service_healthy
+    volumes:
+      - ./apps/web:/app/apps/web
+      - ./packages/contracts:/app/packages/contracts
+      - ./pnpm-lock.yaml:/app/pnpm-lock.yaml
+      - ./pnpm-workspace.yaml:/app/pnpm-workspace.yaml
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - web_node_modules:/app/node_modules
+      - web_apps_web_node_modules:/app/apps/web/node_modules
+      - web_packages_contracts_node_modules:/app/packages/contracts/node_modules
+      - web_next_cache:/app/apps/web/.next
+    develop:
+      watch:
+        - action: sync
+          path: ./apps/web/src
+          target: /app/apps/web/src
+          ignore:
+            - node_modules/
+            - .next/
+            - out/
+            - tsconfig.tsbuildinfo
+        - action: sync
+          path: ./packages/contracts/src
+          target: /app/packages/contracts/src
+          ignore:
+            - node_modules/
+            - dist/
+            - tsconfig.tsbuildinfo
+        - action: rebuild
+          path: ./apps/web/package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./apps/web/next.config.js
+        - action: rebuild
+          path: ./apps/web/Dockerfile.dev
+
+  contracts:
+    build:
+      context: .
+      dockerfile: ./packages/contracts/Dockerfile.dev
+    container_name: escoramento-contracts-dev
+    command: pnpm dev
+    environment:
+      - NODE_ENV=development
+    volumes:
+      - ./packages/contracts:/app/packages/contracts
+      - ./pnpm-lock.yaml:/app/pnpm-lock.yaml
+      - ./pnpm-workspace.yaml:/app/pnpm-workspace.yaml
+      - ./package.json:/app/package.json
+      - ./tsconfig.json:/app/tsconfig.json
+      - contracts_node_modules:/app/node_modules
+      - contracts_packages_contracts_node_modules:/app/packages/contracts/node_modules
+    develop:
+      watch:
+        - action: sync
+          path: ./packages/contracts/src
+          target: /app/packages/contracts/src
+          ignore:
+            - node_modules/
+            - dist/
+            - tsconfig.tsbuildinfo
+        - action: rebuild
+          path: ./packages/contracts/package.json
+        - action: rebuild
+          path: ./pnpm-lock.yaml
+        - action: rebuild
+          path: ./packages/contracts/Dockerfile.dev
+
+  mongodb:
+    # Inherit from main docker-compose.yaml - no changes needed
+    # Just reference to ensure it's part of the dev stack
+    extends:
+      file: docker-compose.yaml
+      service: mongodb
+
+  minio:
+    # Inherit from main docker-compose.yaml - no changes needed
+    extends:
+      file: docker-compose.yaml
+      service: minio
+    profiles: ["minio"]
+
+volumes:
+  mongo_data:
+    external: true
+  minio_data:
+    external: true
+  api_node_modules:
+  api_apps_api_node_modules:
+  api_packages_contracts_node_modules:
+  web_node_modules:
+  web_apps_web_node_modules:
+  web_packages_contracts_node_modules:
+  web_next_cache:
+  contracts_node_modules:
+  contracts_packages_contracts_node_modules:
