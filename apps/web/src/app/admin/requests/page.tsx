@@ -2,13 +2,15 @@
 
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
-import { api } from '@/lib/api';
+import { api, RequestStats } from '@/lib/api';
 import { RequestStatus, RequestListResponse, RequestListItem } from '@/lib/validation';
 import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/validation';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card, CardHeader, CardContent } from '@/components/ui/Card';
 import { Table, Thead, Tbody, Tr, Th, Td } from '@/components/ui/Table';
+import { Badge } from '@/components/ui/Badge';
+import { StatsCard } from '@/components/ui/StatsCard';
 
 interface RequestsPageState {
   requests: RequestListItem[];
@@ -21,6 +23,11 @@ interface RequestsPageState {
   error: string | null;
 }
 
+interface StatsState {
+  stats: RequestStats | null;
+  isLoading: boolean;
+}
+
 export default function RequestsPage() {
   const [state, setState] = useState<RequestsPageState>({
     requests: [],
@@ -31,6 +38,11 @@ export default function RequestsPage() {
     statusFilter: '',
     isLoading: true,
     error: null,
+  });
+
+  const [statsState, setStatsState] = useState<StatsState>({
+    stats: null,
+    isLoading: true,
   });
 
   const fetchRequests = useCallback(async () => {
@@ -58,9 +70,20 @@ export default function RequestsPage() {
     }
   }, [state.page, state.limit, state.statusFilter]);
 
+  const fetchStats = useCallback(async () => {
+    setStatsState((prev) => ({ ...prev, isLoading: true }));
+    try {
+      const stats = await api.getStats();
+      setStatsState({ stats, isLoading: false });
+    } catch {
+      setStatsState({ stats: null, isLoading: false });
+    }
+  }, []);
+
   useEffect(() => {
     fetchRequests();
-  }, [fetchRequests]);
+    fetchStats();
+  }, [fetchRequests, fetchStats]);
 
   const handlePageChange = (newPage: number) => {
     if (newPage >= 1 && newPage <= state.totalPages) {
@@ -84,12 +107,39 @@ export default function RequestsPage() {
     { value: 'CANCELLED', label: 'Cancelled' },
   ];
 
+  // Stats card icons
+  const TotalIcon = (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+    </svg>
+  );
+  const PendingIcon = (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+    </svg>
+  );
+  const UnderReviewIcon = (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
+    </svg>
+  );
+  const ApprovedIcon = (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
+    </svg>
+  );
+  const CancelledIcon = (
+    <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+    </svg>
+  );
+
   return (
     <div className="space-y-6">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Requests</h1>
-          <p className="text-sm text-gray-500 mt-1">Manage equipment rental requests</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Requests</h1>
+          <p className="text-sm text-[var(--color-text-muted)] mt-1">Manage equipment rental requests</p>
         </div>
         <div className="flex items-center gap-3">
           <Select
@@ -100,14 +150,43 @@ export default function RequestsPage() {
             placeholder="Filter by status"
             className="w-48"
           />
-          <Button variant="secondary" onClick={handleRefresh} isLoading={state.isLoading}>
+          <Button variant="secondary" onClick={() => { fetchRequests(); fetchStats(); }} isLoading={state.isLoading}>
             Refresh
           </Button>
         </div>
       </div>
 
+      {/* Stats Cards */}
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
+        <StatsCard
+          title="Total Requests"
+          value={statsState.stats?.total ?? (statsState.isLoading ? '—' : '0')}
+          icon={TotalIcon}
+        />
+        <StatsCard
+          title="Pending"
+          value={statsState.stats?.PENDING ?? (statsState.isLoading ? '—' : '0')}
+          icon={PendingIcon}
+        />
+        <StatsCard
+          title="Under Review"
+          value={statsState.stats?.UNDER_REVIEW ?? (statsState.isLoading ? '—' : '0')}
+          icon={UnderReviewIcon}
+        />
+        <StatsCard
+          title="Approved"
+          value={statsState.stats?.APPROVED ?? (statsState.isLoading ? '—' : '0')}
+          icon={ApprovedIcon}
+        />
+        <StatsCard
+          title="Cancelled"
+          value={statsState.stats?.CANCELLED ?? (statsState.isLoading ? '—' : '0')}
+          icon={CancelledIcon}
+        />
+      </div>
+
       {state.error && (
-        <div className="p-4 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg" role="alert">
+        <div className="p-4 text-sm text-[var(--color-error)] bg-[var(--color-error-bg)] border border-[var(--color-error-border)] rounded-lg" role="alert">
           {state.error}
           <Button variant="secondary" size="sm" className="ml-3" onClick={handleRefresh}>
             Retry
@@ -116,18 +195,21 @@ export default function RequestsPage() {
       )}
 
       <Card>
+        <CardHeader>
+          <h2 className="text-lg font-semibold text-[var(--color-text)]">Requests ({state.total})</h2>
+        </CardHeader>
         <CardContent className="p-0">
           {state.isLoading && state.requests.length === 0 ? (
             <div className="flex items-center justify-center py-12">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" aria-label="Loading" />
+              <div className="animate-spin rounded-full h-8 w-8 border-3 border-[var(--color-primary)] border-t-transparent" aria-label="Loading" />
             </div>
           ) : state.requests.length === 0 ? (
             <div className="py-12 text-center">
-              <svg className="mx-auto h-12 w-12 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+              <svg className="mx-auto h-12 w-12 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
               </svg>
-              <h3 className="mt-2 text-sm font-medium text-gray-900">No requests found</h3>
-              <p className="mt-1 text-sm text-gray-500">
+              <h3 className="mt-2 text-sm font-medium text-[var(--color-text)]">No requests found</h3>
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">
                 {state.statusFilter ? `No requests with status "${getStatusLabel(state.statusFilter)}"` : 'Get started by creating a new request.'}
               </p>
             </div>
@@ -150,22 +232,22 @@ export default function RequestsPage() {
                   <Tbody>
                     {state.requests.map((request) => (
                       <Tr key={request.requestId}>
-                        <Td className="font-mono text-sm text-gray-500">
+                        <Td className="font-mono text-sm text-[var(--color-text-muted)]">
                           {request.requestId.slice(0, 8)}...
                         </Td>
-                        <Td className="font-medium">{request.customerName}</Td>
-                        <Td className="text-gray-500">{request.customerEmail}</Td>
+                        <Td className="font-medium text-[var(--color-text)]">{request.customerName}</Td>
+                        <Td className="text-[var(--color-text-muted)]">{request.customerEmail}</Td>
                         <Td>
-                          <span className={`inline-flex px-2 py-1 text-xs font-semibold rounded-full ${getStatusColor(request.status)}`}>
+                          <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot>
                             {getStatusLabel(request.status)}
-                          </span>
+                          </Badge>
                         </Td>
                         <Td className="text-center">
-                          <span className="inline-flex items-center justify-center w-6 h-6 text-sm font-medium text-gray-700 bg-gray-100 rounded-full">
+                          <span className="inline-flex items-center justify-center w-6 h-6 text-sm font-medium text-[var(--color-text-muted)] bg-[var(--color-border)] rounded-full">
                             {request.attachmentCount}
                           </span>
                         </Td>
-                        <Td className="text-gray-500 whitespace-nowrap">
+                        <Td className="text-[var(--color-text-muted)] whitespace-nowrap">
                           {new Date(request.createdAt).toLocaleDateString('pt-BR', {
                             day: '2-digit',
                             month: '2-digit',
@@ -174,7 +256,7 @@ export default function RequestsPage() {
                             minute: '2-digit',
                           })}
                         </Td>
-                        <Td className="text-gray-500 whitespace-nowrap">
+                        <Td className="text-[var(--color-text-muted)] whitespace-nowrap">
                           {new Date(request.updatedAt).toLocaleDateString('pt-BR', {
                             day: '2-digit',
                             month: '2-digit',
@@ -186,7 +268,7 @@ export default function RequestsPage() {
                         <Td>
                           <Link
                             href={`/admin/requests/${request.requestId}`}
-                            className="text-blue-600 hover:text-blue-900 text-sm font-medium"
+                            className="text-[var(--color-primary)] hover:text-[var(--color-primary-hover)] text-sm font-medium"
                           >
                             View
                           </Link>
@@ -199,11 +281,11 @@ export default function RequestsPage() {
 
               {/* Pagination */}
               {state.totalPages > 1 && (
-                <div className="px-4 py-3 border-t border-gray-200 sm:px-6">
+                <div className="px-4 py-3 border-t border-[var(--color-border)] sm:px-6">
                   <div className="flex items-center justify-between">
-                    <div className="text-sm text-gray-700">
-                      Showing page <span className="font-medium">{state.page}</span> of{' '}
-                      <span className="font-medium">{state.totalPages}</span> ({state.total} results)
+                    <div className="text-sm text-[var(--color-text-secondary)]">
+                      Showing page <span className="font-medium text-[var(--color-text)]">{state.page}</span> of{' '}
+                      <span className="font-medium text-[var(--color-text)]">{state.totalPages}</span> ({state.total} results)
                     </div>
                     <div className="flex items-center gap-2">
                       <Button
@@ -261,3 +343,6 @@ export default function RequestsPage() {
     </div>
   );
 }
+
+// Import BadgeProps for type
+import type { BadgeProps } from '@/components/ui/Badge';

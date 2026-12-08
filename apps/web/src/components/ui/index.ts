@@ -8,3 +8,7 @@ export { Spinner } from './Spinner';
 export { Select } from './Select';
 export { Table, Thead, Tbody, Tr, Th, Td } from './Table';
 export { Modal, ConfirmModal } from './Modal';
+export { Avatar, AvatarGroup } from './Avatar';
+export { Badge, StatusBadge } from './Badge';
+export { Tooltip } from './Tooltip';
+export { StatsCard } from './StatsCard';

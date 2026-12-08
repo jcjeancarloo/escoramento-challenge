@@ -13,6 +13,14 @@ import type {
   Attachment,
 } from '@escoramento/contracts';
 
+export interface RequestStats {
+  total: number;
+  PENDING: number;
+  UNDER_REVIEW: number;
+  APPROVED: number;
+  CANCELLED: number;
+}
+
 const API_BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001';
 
 class ApiError extends Error {
@@ -154,6 +162,10 @@ export const api = {
 
   async getSignedUrl(requestId: string, fileId: string): Promise<SignedUrlResponse> {
     return fetchWithAuth<SignedUrlResponse>(`${API_BASE_URL}/api/admin/requests/${requestId}/attachments/${fileId}`);
+  },
+
+  async getStats(): Promise<RequestStats> {
+    return fetchWithAuth<RequestStats>(`${API_BASE_URL}/api/admin/requests/stats`);
   },
 };
 

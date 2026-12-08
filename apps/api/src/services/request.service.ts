@@ -75,6 +75,10 @@ export class RequestService {
     return this.repository.findPaginated(query);
   }
 
+  async getStats() {
+    return this.repository.getStats();
+  }
+
   async updateRequest(
     requestId: string,
     updates: Partial<Pick<RequestDocument, 'customer' | 'description'>>

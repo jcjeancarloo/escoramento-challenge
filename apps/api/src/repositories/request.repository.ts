@@ -128,4 +128,19 @@ export class RequestRepository {
     );
     return doc?.attachments.length ?? 0;
   }
+
+  async getStats(): Promise<Record<RequestStatus, number> & { total: number }> {
+    const statuses: RequestStatus[] = ['PENDING', 'UNDER_REVIEW', 'APPROVED', 'CANCELLED'];
+    const counts = await Promise.all(
+      statuses.map(status => this.collection.countDocuments({ status }))
+    );
+    const total = await this.collection.countDocuments({});
+    return {
+      total,
+      PENDING: counts[0],
+      UNDER_REVIEW: counts[1],
+      APPROVED: counts[2],
+      CANCELLED: counts[3],
+    };
+  }
 }

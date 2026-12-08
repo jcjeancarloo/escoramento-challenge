@@ -16,6 +16,15 @@ import {
 } from '@escoramento/contracts';
 import { z } from 'zod';
 
+const RequestStatsSchema = z.object({
+  total: z.number(),
+  PENDING: z.number(),
+  UNDER_REVIEW: z.number(),
+  APPROVED: z.number(),
+  CANCELLED: z.number(),
+});
+import { z } from 'zod';
+
 export const adminRoutes: FastifyPluginAsync = async (app) => {
   const requestService = app.requestService;
   const authService = app.authService;
@@ -69,6 +78,16 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
       return reply.code(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid token' });
     }
     request.admin = payload;
+  });
+
+  // Get stats
+  app.get('/requests/stats', {
+    schema: {
+      response: { 200: RequestStatsSchema, 401: ErrorResponseSchema },
+    },
+  }, async (request, reply) => {
+    const stats = await requestService.getStats();
+    return stats;
   });
 
   // List requests
