@@ -1,9 +1,9 @@
-import { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
 import { RequestService } from '../services/request.service.js';
 import { CreateRequestSchema, CreateRequestResponseSchema, TrackQuerySchema, TrackResponseSchema, ErrorResponseSchema, CreateRequestInput } from '@escoramento/contracts';
 
-export const publicRoutes: FastifyPluginAsyncZod = async (app) => {
+export const publicRoutes: FastifyPluginAsync = async (app) => {
   const requestService = app.requestService;
 
   app.post('/requests', {

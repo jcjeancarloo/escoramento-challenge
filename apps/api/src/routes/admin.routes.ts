@@ -1,4 +1,4 @@
-import { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import { FastifyPluginAsync } from 'fastify';
 import { RequestService } from '../services/request.service.js';
 import { AuthService } from '../services/auth.service.js';
 import {
@@ -16,7 +16,7 @@ import {
 } from '@escoramento/contracts';
 import { z } from 'zod';
 
-export const adminRoutes: FastifyPluginAsyncZod = async (app) => {
+export const adminRoutes: FastifyPluginAsync = async (app) => {
   const requestService = app.requestService;
   const authService = app.authService;
 

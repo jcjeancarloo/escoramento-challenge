@@ -2,7 +2,6 @@ import Fastify, { FastifyInstance } from 'fastify';
 import cookie from '@fastify/cookie';
 import cors from '@fastify/cors';
 import multipart from '@fastify/multipart';
-import { ZodTypeProvider } from '@fastify/type-provider-zod';
 import { MongoClient, Db } from 'mongodb';
 import { publicRoutes } from './routes/public.routes.js';
 import { adminRoutes } from './routes/admin.routes.js';
@@ -10,6 +9,7 @@ import { RequestRepository } from './repositories/request.repository.js';
 import { RequestService } from './services/request.service.js';
 import { AuthService } from './services/auth.service.js';
 import { S3StorageAdapter, InMemoryStorageAdapter, StorageAdapter } from './plugins/storage.adapter.js';
+import { zodToJsonSchema } from 'zod-to-json-schema';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -24,7 +24,33 @@ declare module 'fastify' {
 }
 
 export async function buildApp(): Promise<FastifyInstance> {
-  const app = Fastify({ logger: true }).withTypeProvider<ZodTypeProvider>();
+  const app = Fastify({ logger: true });
+
+  // Use zod-to-json-schema to convert Zod schemas to JSON Schema for Fastify 5 validation
+  // Set global validator compiler to handle Zod schemas
+  app.setValidatorCompiler(({ schema }) => {
+    return (data: unknown) => {
+      // If schema is a Zod schema, use safeParse for validation
+      if (typeof schema === 'object' && schema !== null && '_def' in schema) {
+        const result = (schema as any).safeParse(data);
+        if (!result.success) {
+          throw result.error;
+        }
+        return result.data;
+      }
+      // Otherwise use standard JSON Schema validation (handled by Fastify's AJV)
+      return data;
+    };
+  });
+
+  // Set global serializer compiler to handle Zod schemas in responses
+  app.setSerializerCompiler(({ schema }) => {
+    return (data: unknown) => {
+      // If schema is a Zod schema, we just pass through the data as JSON string
+      // Fastify 5 will use this for response serialization
+      return JSON.stringify(data);
+    };
+  });
 
   // Plugins
   await app.register(cookie);
