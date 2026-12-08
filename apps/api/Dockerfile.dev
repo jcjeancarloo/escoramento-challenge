@@ -1,6 +1,9 @@
 # Development Dockerfile for API
 FROM node:22-alpine
 
+# Create non-root user
+RUN addgroup -g 1001 -S nodejs && adduser -S nodejs -u 1001 -G nodejs
+
 WORKDIR /app
 
 # Install curl for healthcheck
@@ -25,7 +28,13 @@ COPY packages/contracts/src ./packages/contracts/src
 COPY packages/contracts/tsconfig.json ./packages/contracts/tsconfig.json
 COPY packages/tsconfig/base.json ./packages/tsconfig/base.json
 
+# Change ownership to non-root user
+RUN chown -R nodejs:nodejs /app
+
 EXPOSE 3001
+
+# Use non-root user
+USER nodejs
 
 # Use tsx watch for hot reload (installed in root node_modules)
 CMD ["pnpm", "--filter=@escoramento/api", "dev"]

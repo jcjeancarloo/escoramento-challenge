@@ -90,7 +90,9 @@ services:
       api:
         condition: service_healthy
     volumes:
-      - ./apps/web:/app/apps/web
+      - ./apps/web/src:/app/apps/web/src
+      - ./apps/web/next.config.js:/app/apps/web/next.config.js
+      - ./apps/web/tsconfig.json:/app/apps/web/tsconfig.json
       - ./packages/contracts:/app/packages/contracts
       - ./packages/tsconfig:/app/packages/tsconfig
       - ./pnpm-lock.yaml:/app/pnpm-lock.yaml
@@ -180,10 +182,22 @@ services:
       service: mongodb
 
   minio:
-    # Inherit from main docker-compose.yaml - no changes needed
-    extends:
-      file: docker-compose.yaml
-      service: minio
+    image: minio/minio:RELEASE.2024-01-16T16-07-38Z
+    container_name: escoramento-minio
+    command: server /data --console-address ":9001"
+    ports:
+      - "9000:9000"
+      - "9001:9001"
+    volumes:
+      - minio_data:/data
+    environment:
+      MINIO_ROOT_USER: minioadmin
+      MINIO_ROOT_PASSWORD: minioadmin
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
     profiles: ["minio"]
 
 volumes:

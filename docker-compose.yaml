@@ -17,7 +17,7 @@ services:
       MONGO_INITDB_DATABASE: escoramento
 
   minio:
-    image: minio/minio:latest
+    image: minio/minio:RELEASE.2024-01-16T16-07-38Z
     container_name: escoramento-minio
     command: server /data --console-address ":9001"
     ports:
