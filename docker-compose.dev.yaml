@@ -21,7 +21,7 @@ services:
       - S3_FORCE_PATH_STYLE=true
       - JWT_SECRET=dev-secret-change-in-production
       - ADMIN_EMAIL=admin@escoramento.local
-      - ADMIN_PASSWORD_HASH=$$2b$$12$$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S
+      - ADMIN_PASSWORD_HASH=$$2a$$12$$EIJ2L9FGskISrUqN10NMQOBimYakSfdvWrntWNoCaeFFgCGHfNa/K
       - USE_MOCK_STORAGE=true
       - PORT=3001
       - HOST=0.0.0.0
@@ -83,7 +83,9 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=development
-      - NEXT_PUBLIC_API_URL=http://api:3001
+      - NEXT_PUBLIC_API_URL=http://host.docker.internal:3001
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     depends_on:
       api:
         condition: service_healthy
