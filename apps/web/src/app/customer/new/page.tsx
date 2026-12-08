@@ -106,10 +106,13 @@ export default function NewRequestPage() {
         formDataToSend.append('files', file);
       });
 
+      console.log('Submitting request to API...');
       const response: CreateRequestResponse = await api.createRequest(formDataToSend);
+      console.log('API Response:', response);
 
       // Store response in sessionStorage for confirmation page
       sessionStorage.setItem('confirmationData', JSON.stringify(response));
+      console.log('Stored in sessionStorage, redirecting...');
       router.push('/customer/confirmation');
     } catch (error) {
       if (error instanceof ApiError) {
