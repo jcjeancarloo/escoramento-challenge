@@ -1,4 +1,6 @@
 import { Readable } from 'stream';
+import { S3Client, PutObjectCommand, DeleteObjectCommand, GetObjectCommand } from '@aws-sdk/client-s3';
+import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 export interface StorageAdapter {
   upload(key: string, stream: Readable, contentType: string): Promise<void>;
@@ -7,11 +9,10 @@ export interface StorageAdapter {
 }
 
 export class S3StorageAdapter implements StorageAdapter {
-  private client: any;
+  private client: S3Client;
   private bucket: string;
 
   constructor() {
-    const { S3Client } = require('@aws-sdk/client-s3');
     this.client = new S3Client({
       region: process.env['AWS_REGION'] ?? 'us-east-1',
       endpoint: process.env['S3_ENDPOINT'],
@@ -25,7 +26,6 @@ export class S3StorageAdapter implements StorageAdapter {
   }
 
   async upload(key: string, stream: Readable, contentType: string): Promise<void> {
-    const { PutObjectCommand } = require('@aws-sdk/client-s3');
     await this.client.send(new PutObjectCommand({
       Bucket: this.bucket,
       Key: key,
@@ -35,7 +35,6 @@ export class S3StorageAdapter implements StorageAdapter {
   }
 
   async delete(key: string): Promise<void> {
-    const { DeleteObjectCommand } = require('@aws-sdk/client-s3');
     await this.client.send(new DeleteObjectCommand({
       Bucket: this.bucket,
       Key: key,
@@ -43,8 +42,6 @@ export class S3StorageAdapter implements StorageAdapter {
   }
 
   async getSignedUrl(key: string, expirySeconds: number): Promise<string> {
-    const { GetObjectCommand } = require('@aws-sdk/client-s3');
-    const { getSignedUrl } = require('@aws-sdk/s3-request-presigner');
     const command = new GetObjectCommand({
       Bucket: this.bucket,
       Key: key,
@@ -70,5 +67,13 @@ export class InMemoryStorageAdapter implements StorageAdapter {
 
   async getSignedUrl(key: string, expirySeconds: number): Promise<string> {
     return `http://localhost:3001/storage/${key}?expires=${expirySeconds}`;
+  }
+
+  clear(): void {
+    this.store.clear();
+  }
+
+  async exists(key: string): Promise<boolean> {
+    return this.store.has(key);
   }
 }

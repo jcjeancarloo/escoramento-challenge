@@ -1,6 +1,4 @@
 import { FastifyPluginAsync } from 'fastify';
-import { RequestService } from '../services/request.service.js';
-import { AuthService } from '../services/auth.service.js';
 import {
   RequestListResponseSchema,
   RequestResponseSchema,
@@ -50,9 +48,10 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     reply.setCookie('refreshToken', refreshToken, {
       httpOnly: true,
       secure: process.env['NODE_ENV'] === 'production',
-      sameSite: 'strict',
+      sameSite: 'lax',
       maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/api/admin',
+      path: '/',
+      domain: 'localhost',
     });
 
     return { accessToken, expiresIn: 900, tokenType: 'Bearer' };
@@ -61,12 +60,16 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
   app.post('/auth/logout', {
     schema: { response: { 200: z.object({ message: z.string() }) } },
   }, async (request, reply) => {
-    reply.clearCookie('refreshToken', { path: '/api/admin' });
+    reply.clearCookie('refreshToken', { path: '/', domain: 'localhost' });
     return { message: 'Logged out' };
   });
 
-  // Auth middleware
+  // Auth middleware - skip for login/logout
   app.addHook('preHandler', async (request, reply) => {
+    const url = request.url;
+    if (url === '/api/admin/auth/login' || url === '/api/admin/auth/logout') {
+      return;
+    }
     const authHeader = request.headers.authorization;
     if (!authHeader?.startsWith('Bearer ')) {
       return reply.code(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Missing or invalid token' });
@@ -84,7 +87,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     schema: {
       response: { 200: RequestStatsSchema, 401: ErrorResponseSchema },
     },
-  }, async (request, reply) => {
+  }, async () => {
     const stats = await requestService.getStats();
     return stats;
   });
@@ -95,11 +98,17 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
       querystring: PaginationQuerySchema,
       response: { 200: RequestListResponseSchema, 401: ErrorResponseSchema },
     },
-  }, async (request, reply) => {
+  }, async (request) => {
     const query = request.query as PaginationQuery;
-    const result = await requestService.listRequests(query);
-    const totalPages = Math.ceil(result.total / query.limit);
-    return { items: result.items, page: query.page, limit: query.limit, total: result.total, totalPages };
+    // Ensure query params are numbers (Fastify 5 + Zod coercion may not work for querystring)
+    const safeQuery = {
+      page: Number(query.page) || 1,
+      limit: Number(query.limit) || 20,
+      status: query.status,
+    };
+    const result = await requestService.listRequests(safeQuery);
+    const totalPages = Math.ceil(result.total / safeQuery.limit);
+    return { items: result.items, page: safeQuery.page, limit: safeQuery.limit, total: result.total, totalPages };
   });
 
   // Get request detail
@@ -134,11 +143,11 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
   }, async (request, reply) => {
     const params = request.params as { id: string };
     const body = request.body as UpdateRequestInput;
-    const updates: any = {};
+    const updates: Record<string, string> = {};
     if (body.name) updates['customer.name'] = body.name;
     if (body.email) updates['customer.email'] = body.email;
     if (body.phone) updates['customer.phone'] = body.phone;
-    if (body.description) updates.description = body.description;
+    if (body.description) updates['description'] = body.description;
 
     const doc = await requestService.updateRequest(params.id, updates);
     if (!doc) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found' });
@@ -179,8 +188,9 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
         updatedAt: doc.updatedAt.toISOString(),
         statusHistory: doc.statusHistory,
       };
-    } catch (e: any) {
-      return reply.code(400).send({ statusCode: 400, error: 'Bad Request', message: e.message });
+    } catch (e: unknown) {
+      const error = e as Error;
+      return reply.code(400).send({ statusCode: 400, error: 'Bad Request', message: error.message });
     }
   });
 
@@ -208,9 +218,10 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
         buffer,
       });
       return reply.code(201).send([attachment]);
-    } catch (e: any) {
-      const status = e.message.includes('Maximum') ? 400 : 500;
-      return reply.code(status).send({ statusCode: status, error: status === 400 ? 'Bad Request' : 'Internal Server Error', message: e.message });
+    } catch (e: unknown) {
+      const error = e as Error;
+      const status = error.message.includes('Maximum') ? 400 : 500;
+      return reply.code(status).send({ statusCode: status, error: status === 400 ? 'Bad Request' : 'Internal Server Error', message: error.message });
     }
   });
 

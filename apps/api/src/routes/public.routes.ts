@@ -1,9 +1,7 @@
 import { FastifyPluginAsync } from 'fastify';
 import { z } from 'zod';
-import { RequestService } from '../services/request.service.js';
 import { validateFile, validateFileCount, FileValidationError } from '../services/file.service.js';
-import { CreateRequestSchema, CreateRequestResponseSchema, TrackQuerySchema, TrackResponseSchema, ErrorResponseSchema, CreateRequestInput } from '@escoramento/contracts';
-import { MultipartFile } from '@fastify/multipart';
+import { CreateRequestSchema, CreateRequestResponseSchema, TrackQuerySchema, TrackResponseSchema, ErrorResponseSchema } from '@escoramento/contracts';
 
 export const publicRoutes: FastifyPluginAsync = async (app) => {
   const requestService = app.requestService;
@@ -18,8 +16,27 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       },
     },
   }, async (request, reply) => {
-    // Validate form fields (body is parsed by multipart plugin)
-    const bodyValidation = CreateRequestSchema.safeParse(request.body);
+    // Parse multipart using request.parts() to handle fields and files correctly
+    const fields: Record<string, string> = {};
+    const uploadedFiles: Array<{ filename: string; mimetype: string; toBuffer: () => Promise<Buffer> }> = [];
+
+    for await (const part of request.parts()) {
+      if (part.type === 'field') {
+        fields[part.fieldname] = part.value as string;
+      } else if (part.type === 'file') {
+        uploadedFiles.push({
+          filename: part.filename,
+          mimetype: part.mimetype,
+          toBuffer: part.toBuffer.bind(part),
+        });
+      }
+    }
+
+    // DEBUG: Log parsed fields
+    request.log.info({ fields, fileCount: uploadedFiles.length }, 'Parsed multipart');
+
+    // Validate form fields
+    const bodyValidation = CreateRequestSchema.safeParse(fields);
     if (!bodyValidation.success) {
       return reply.code(400).send({
         statusCode: 400,
@@ -30,12 +47,6 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
     }
 
     const input = bodyValidation.data;
-
-    // Collect files from multipart (request.files is an async iterator)
-    const uploadedFiles: MultipartFile[] = [];
-    for await (const file of request.files()) {
-      uploadedFiles.push(file);
-    }
 
     // Validate file count
     try {
