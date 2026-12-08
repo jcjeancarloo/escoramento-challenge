@@ -9,13 +9,15 @@ RUN corepack enable pnpm
 # Copy package files first for better layer caching
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/tsconfig/package.json ./packages/tsconfig/package.json
 
 # Install all dependencies (including dev dependencies)
 RUN pnpm install --frozen-lockfile
 
-# Copy source files (will be synced via docker compose watch)
+# Copy source files and tsconfig (will be synced via docker compose watch)
 COPY packages/contracts/src ./packages/contracts/src
-COPY tsconfig.json ./
+COPY packages/contracts/tsconfig.json ./packages/contracts/tsconfig.json
+COPY packages/tsconfig/base.json ./packages/tsconfig/base.json
 
 # Use tsc --watch for automatic TypeScript compilation
 CMD ["pnpm", "--filter=@escoramento/contracts", "dev"]

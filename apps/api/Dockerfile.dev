@@ -13,16 +13,19 @@ RUN corepack enable pnpm
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/api/package.json ./apps/api/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/tsconfig/package.json ./packages/tsconfig/package.json
 
 # Install all dependencies (including dev dependencies)
 RUN pnpm install --frozen-lockfile
 
-# Copy source files (will be synced via docker compose watch)
+# Copy source files and tsconfig (will be synced via docker compose watch)
 COPY apps/api/src ./apps/api/src
+COPY apps/api/tsconfig.json ./apps/api/tsconfig.json
 COPY packages/contracts/src ./packages/contracts/src
-COPY tsconfig.json ./
+COPY packages/contracts/tsconfig.json ./packages/contracts/tsconfig.json
+COPY packages/tsconfig/base.json ./packages/tsconfig/base.json
 
 EXPOSE 3001
 
-# Use tsx watch for hot reload
-CMD ["tsx", "watch", "apps/api/src/main.ts"]
+# Use tsx watch for hot reload (installed in root node_modules)
+CMD ["pnpm", "--filter=@escoramento/api", "dev"]

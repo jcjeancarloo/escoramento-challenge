@@ -10,15 +10,18 @@ RUN corepack enable pnpm
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json ./apps/web/package.json
 COPY packages/contracts/package.json ./packages/contracts/package.json
+COPY packages/tsconfig/package.json ./packages/tsconfig/package.json
 
 # Install all dependencies (including dev dependencies)
 RUN pnpm install --frozen-lockfile
 
-# Copy source files (will be synced via docker compose watch)
+# Copy source files and tsconfig (will be synced via docker compose watch)
 COPY apps/web/src ./apps/web/src
 COPY apps/web/next.config.js ./apps/web/next.config.js
+COPY apps/web/tsconfig.json ./apps/web/tsconfig.json
 COPY packages/contracts/src ./packages/contracts/src
-COPY tsconfig.json ./
+COPY packages/contracts/tsconfig.json ./packages/contracts/tsconfig.json
+COPY packages/tsconfig/base.json ./packages/tsconfig/base.json
 
 EXPOSE 3000
 
