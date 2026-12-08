@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, FormEvent, ChangeEvent } from 'react';
+import { useState, FormEvent, ChangeEvent, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   CreateRequestSchema,
@@ -9,7 +9,7 @@ import {
 } from '@escoramento/contracts';
 import { validateFiles, MAX_FILES, type FileWithPreview } from '@/lib/validation';
 import { api, ApiError } from '@/lib/api';
-import { Button, Input, Textarea, FileUpload, Alert, Spinner, Card, CardContent } from '@/components/ui';
+import { Button, Input, Textarea, FileUpload, Alert, Card, CardContent, CardHeader, Skeleton, SkeletonForm } from '@/components/ui';
 
 interface FormErrors {
   name?: string;
@@ -34,6 +34,13 @@ export default function NewRequestPage() {
   const [errors, setErrors] = useState<FormErrors>({});
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
+  const [isLoading, setIsLoading] = useState(true);
+
+  // Simulate initial load for skeleton
+  useEffect(() => {
+    const timer = setTimeout(() => setIsLoading(false), 300);
+    return () => clearTimeout(timer);
+  }, []);
 
   const validateField = (name: keyof CreateRequestInput, value: string) => {
     const fieldSchema = CreateRequestSchema.shape[name];
@@ -127,13 +134,30 @@ export default function NewRequestPage() {
     }
   };
 
+  // Skeleton loading state
+  if (isLoading) {
+    return (
+      <main className="container min-h-screen flex items-center justify-center py-12">
+        <Card className="w-full max-w-2xl">
+          <CardContent className="py-8">
+            <CardHeader className="text-center mb-8">
+              <Skeleton variant="text" width="50%" height="2.5rem" className="mx-auto" />
+              <Skeleton variant="text" width="70%" height="1rem" className="mx-auto mt-2" />
+            </CardHeader>
+            <SkeletonForm fields={5} className="space-y-5" />
+          </CardContent>
+        </Card>
+      </main>
+    );
+  }
+
   return (
     <main className="container min-h-screen flex items-center justify-center py-12">
       <Card className="w-full max-w-2xl">
         <CardContent className="py-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">New Rental Request</h1>
-            <p className="text-gray-600 mt-2">Fill in the details below to request equipment rental</p>
+            <h1 className="text-3xl font-bold text-[var(--color-text)]">New Rental Request</h1>
+            <p className="text-[var(--color-text-muted)] mt-2">Fill in the details below to request equipment rental</p>
           </div>
 
           {submitError && (
@@ -196,7 +220,7 @@ export default function NewRequestPage() {
               />
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
+                <label className="block text-sm font-medium text-[var(--color-text-muted)] mb-1">
                   Attachments (optional)
                 </label>
                 <FileUpload
@@ -230,8 +254,8 @@ export default function NewRequestPage() {
             </div>
           </form>
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            <a href="/" className="text-blue-600 hover:underline">
+          <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
+            <a href="/" className="text-[var(--color-primary)] hover:underline">
               ← Back to home
             </a>
           </p>

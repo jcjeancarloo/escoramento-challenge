@@ -2,9 +2,9 @@
 
 import { useState, FormEvent, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
-import { TrackQuerySchema, type TrackResponse, type TrackQuery } from '@escoramento/contracts';
+import { TrackQuerySchema, type TrackResponse } from '@escoramento/contracts';
 import { api, ApiError } from '@/lib/api';
-import { Button, Input, Card, CardContent, CardHeader, Alert, Spinner } from '@/components/ui';
+import { Button, Input, Card, CardContent, CardHeader, Alert, Skeleton } from '@/components/ui';
 
 interface FormData {
   requestId: string;
@@ -29,11 +29,11 @@ const statusLabels: Record<string, string> = {
   CANCELLED: 'Cancelled',
 };
 
-const statusColors: Record<string, string> = {
-  PENDING: 'bg-yellow-100 text-yellow-800',
-  UNDER_REVIEW: 'bg-blue-100 text-blue-800',
-  APPROVED: 'bg-green-100 text-green-800',
-  CANCELLED: 'bg-red-100 text-red-800',
+const statusVariants: Record<string, 'success' | 'warning' | 'error' | 'info'> = {
+  PENDING: 'warning',
+  UNDER_REVIEW: 'info',
+  APPROVED: 'success',
+  CANCELLED: 'error',
 };
 
 export default function TrackPage() {
@@ -117,6 +117,38 @@ export default function TrackPage() {
     }
   };
 
+  // Render skeleton while loading result
+  const renderResultSkeleton = () => (
+    <div className="space-y-6">
+      <Alert variant="success" title="Request Found">
+        <p className="text-sm">
+          Here is the current status of your request:
+        </p>
+      </Alert>
+
+      <div className="bg-[var(--color-surface-hover)] rounded-lg p-6">
+        <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+          <div className="sm:col-span-2">
+            <Skeleton variant="text" width="30%" height="0.75rem" />
+            <Skeleton variant="text" width="40%" height="1rem" className="mt-1" />
+          </div>
+          <div>
+            <Skeleton variant="text" width="30%" height="0.75rem" />
+            <Skeleton variant="rectangular" height="2.5rem" className="mt-1" />
+          </div>
+          <div>
+            <Skeleton variant="text" width="30%" height="0.75rem" />
+            <Skeleton variant="text" width="50%" height="1rem" className="mt-1" />
+          </div>
+          <div>
+            <Skeleton variant="text" width="30%" height="0.75rem" />
+            <Skeleton variant="text" width="50%" height="1rem" className="mt-1" />
+          </div>
+        </dl>
+      </div>
+    </div>
+  );
+
   const handleNewSearch = () => {
     setFormData(initialFormData);
     setErrors({});
@@ -129,8 +161,8 @@ export default function TrackPage() {
       <Card className="w-full max-w-2xl">
         <CardContent className="py-8">
           <div className="text-center mb-8">
-            <h1 className="text-3xl font-bold text-gray-900">Track Request Status</h1>
-            <p className="text-gray-600 mt-2">
+            <h1 className="text-3xl font-bold text-[var(--color-text)]">Track Request Status</h1>
+            <p className="text-[var(--color-text-muted)] mt-2">
               Enter your Request ID and Consultation Token to check the status
             </p>
           </div>
@@ -187,77 +219,85 @@ export default function TrackPage() {
               </form>
             </>
           ) : (
-            <div className="space-y-6">
-              <Alert variant="success" title="Request Found">
-                <p className="text-sm">
-                  Here is the current status of your request:
-                </p>
-              </Alert>
+            <>
+              {isLoading ? (
+                renderResultSkeleton()
+              ) : (
+                <div className="space-y-6">
+                  <Alert variant="success" title="Request Found">
+                    <p className="text-sm">
+                      Here is the current status of your request:
+                    </p>
+                  </Alert>
 
-              <div className="bg-gray-50 rounded-lg p-6">
-                <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
-                  <div className="sm:col-span-2">
-                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Request ID</dt>
-                    <dd className="mt-1 font-mono text-sm text-gray-900 break-all">{result.requestId}</dd>
+                  <div className="bg-[var(--color-surface-hover)] rounded-lg p-6">
+                    <dl className="grid grid-cols-1 sm:grid-cols-2 gap-6">
+                      <div className="sm:col-span-2">
+                        <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Request ID</dt>
+                        <dd className="mt-1 font-mono text-sm text-[var(--color-text)] break-all">{result.requestId}</dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Status</dt>
+                        <dd className="mt-1">
+                          <span className="inline-flex items-center px-3 py-1 rounded-full text-sm font-medium">
+                            <span className={`bg-[var(--color-${statusVariants[result.status]}-bg)] text-[var(--color-${statusVariants[result.status]})]`}>
+                              {statusLabels[result.status] || result.status}
+                            </span>
+                          </span>
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Created At</dt>
+                        <dd className="mt-1 text-sm text-[var(--color-text)]">
+                          {new Date(result.createdAt).toLocaleString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </dd>
+                      </div>
+                      <div>
+                        <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Last Updated</dt>
+                        <dd className="mt-1 text-sm text-[var(--color-text)]">
+                          {new Date(result.updatedAt).toLocaleString('pt-BR', {
+                            day: '2-digit',
+                            month: '2-digit',
+                            year: 'numeric',
+                            hour: '2-digit',
+                            minute: '2-digit',
+                          })}
+                        </dd>
+                      </div>
+                    </dl>
                   </div>
-                  <div>
-                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</dt>
-                    <dd className="mt-1">
-                      <span className={`inline-flex items-center px-3 py-1 rounded-full text-sm font-medium ${statusColors[result.status]}`}>
-                        {statusLabels[result.status] || result.status}
-                      </span>
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Created At</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {new Date(result.createdAt).toLocaleString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </dd>
-                  </div>
-                  <div>
-                    <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Last Updated</dt>
-                    <dd className="mt-1 text-sm text-gray-900">
-                      {new Date(result.updatedAt).toLocaleString('pt-BR', {
-                        day: '2-digit',
-                        month: '2-digit',
-                        year: 'numeric',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
-                    </dd>
-                  </div>
-                </dl>
-              </div>
 
-              <div className="flex flex-col sm:flex-row gap-3 pt-4">
-                <Button
-                  variant="secondary"
-                  size="lg"
-                  className="flex-1"
-                  onClick={handleNewSearch}
-                >
-                  New Search
-                </Button>
-                <Button
-                  variant="primary"
-                  size="lg"
-                  className="flex-1"
-                  onClick={() => router.push('/customer/new')}
-                >
-                  Create New Request
-                </Button>
-              </div>
-            </div>
+                  <div className="flex flex-col sm:flex-row gap-3 pt-4">
+                    <Button
+                      variant="secondary"
+                      size="lg"
+                      className="flex-1"
+                      onClick={handleNewSearch}
+                    >
+                      New Search
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      className="flex-1"
+                      onClick={() => router.push('/customer/new')}
+                    >
+                      Create New Request
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </>
           )}
 
-          <p className="mt-6 text-center text-sm text-gray-500">
-            <a href="/" className="text-blue-600 hover:underline">
+          <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
+            <a href="/" className="text-[var(--color-primary)] hover:underline">
               ← Back to home
             </a>
           </p>

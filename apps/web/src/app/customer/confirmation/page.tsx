@@ -1,18 +1,13 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardHeader, Button, Alert } from '@/components/ui';
+import { useRouter } from 'next/navigation';
+import { Card, CardContent, CardHeader, Button, Alert, Skeleton } from '@/components/ui';
 import type { CreateRequestResponse } from '@escoramento/contracts';
 
-interface ConfirmationPageProps {
-  searchParams: Promise<{}>;
-}
-
-export default function ConfirmationPage({ searchParams }: ConfirmationPageProps) {
+export default function ConfirmationPage() {
   const router = useRouter();
   const [data, setData] = useState<CreateRequestResponse | null>(null);
-  const [showToken, setShowToken] = useState(false);
   const [tokenCopied, setTokenCopied] = useState(false);
 
   useEffect(() => {
@@ -57,8 +52,8 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
       <main className="container min-h-screen flex items-center justify-center py-12">
         <Card className="w-full max-w-md">
           <CardContent className="py-12 text-center">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto" />
-            <p className="mt-4 text-gray-600">Loading confirmation...</p>
+            <Skeleton variant="circular" width="3rem" height="3rem" className="mx-auto" />
+            <Skeleton variant="text" width="60%" height="1rem" className="mx-auto mt-4" />
           </CardContent>
         </Card>
       </main>
@@ -69,13 +64,13 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
     <main className="container min-h-screen flex items-center justify-center py-12">
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
-          <div className="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <div className="w-16 h-16 bg-[var(--color-success-bg)] rounded-full flex items-center justify-center mx-auto mb-4">
+            <svg className="w-8 h-8 text-[var(--color-success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
             </svg>
           </div>
-          <h1 className="text-2xl font-bold text-gray-900">Request Submitted Successfully</h1>
-          <p className="text-gray-600 mt-2">
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Request Submitted Successfully</h1>
+          <p className="text-[var(--color-text-muted)] mt-2">
             Your rental request has been received and is now pending review.
           </p>
         </CardHeader>
@@ -87,12 +82,12 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
                 Your consultation token is shown <strong>only once</strong> on this page.
                 It cannot be recovered later. Save it securely to track your request status.
               </p>
-              <div className="p-3 bg-gray-100 rounded-lg">
-                <label className="block text-xs font-medium text-gray-500 uppercase tracking-wider mb-1">
+              <div className="p-3 bg-[var(--color-surface-hover)] rounded-lg">
+                <label className="block text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider mb-1">
                   Consultation Token
                 </label>
                 <div className="flex items-center gap-2">
-                  <code className="flex-1 font-mono text-sm bg-white px-3 py-2 rounded border border-gray-300 break-all">
+                  <code className="flex-1 font-mono text-sm bg-[var(--color-surface)] px-3 py-2 rounded border border-[var(--color-border)] break-all">
                     {data.consultationToken}
                   </code>
                   <Button
@@ -103,7 +98,7 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
                     aria-label={tokenCopied ? 'Copied to clipboard' : 'Copy token to clipboard'}
                   >
                     {tokenCopied ? (
-                      <span className="text-green-600">Copied!</span>
+                      <span className="text-[var(--color-success)]">Copied!</span>
                     ) : (
                       <>
                         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -118,23 +113,23 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
             </div>
           </Alert>
 
-          <div className="bg-gray-50 rounded-lg p-4">
+          <div className="bg-[var(--color-surface-hover)] rounded-lg p-4">
             <dl className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Request ID</dt>
-                <dd className="mt-1 font-mono text-sm text-gray-900 break-all">{data.requestId}</dd>
+                <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Request ID</dt>
+                <dd className="mt-1 font-mono text-sm text-[var(--color-text)] break-all">{data.requestId}</dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Status</dt>
-                <dd className="mt-1 text-sm text-gray-900">
-                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-yellow-100 text-yellow-800">
+                <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Status</dt>
+                <dd className="mt-1 text-sm text-[var(--color-text)]">
+                  <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-[var(--color-warning-bg)] text-[var(--color-warning)]">
                     {data.status}
                   </span>
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Created At</dt>
-                <dd className="mt-1 text-sm text-gray-900">
+                <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Created At</dt>
+                <dd className="mt-1 text-sm text-[var(--color-text)]">
                   {new Date(data.createdAt).toLocaleString('pt-BR', {
                     day: '2-digit',
                     month: '2-digit',
@@ -145,8 +140,8 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
                 </dd>
               </div>
               <div>
-                <dt className="text-xs font-medium text-gray-500 uppercase tracking-wider">Message</dt>
-                <dd className="mt-1 text-sm text-gray-600">{data.message}</dd>
+                <dt className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Message</dt>
+                <dd className="mt-1 text-sm text-[var(--color-text-muted)]">{data.message}</dd>
               </div>
             </dl>
           </div>
@@ -154,7 +149,7 @@ export default function ConfirmationPage({ searchParams }: ConfirmationPageProps
           <Alert variant="info" className="text-sm">
             <p>
               Use the Request ID and Consultation Token on the
-              <a href="/customer/track" className="text-blue-600 hover:underline font-medium">
+              <a href="/customer/track" className="text-[var(--color-primary)] hover:underline font-medium">
                 status tracking page
               </a>
               to check the progress of your request.
