@@ -8,10 +8,9 @@ import {
   RequestStatus,
   UpdateRequestInput,
   Attachment,
-  UploadAttachmentResponse,
 } from '@/lib/validation';
 import { validateUpdateRequest, validateStatusChange } from '@/lib/validation';
-import { getStatusLabel, getStatusColor, getValidTransitions, isValidTransition } from '@/lib/validation';
+import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/validation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
@@ -19,6 +18,8 @@ import { Textarea } from '@/components/ui/Textarea';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/Card';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { FileUpload } from '@/components/ui/FileUpload';
+import { Badge } from '@/components/ui/Badge';
+import { Skeleton, SkeletonText, SkeletonDetailRow, SkeletonCard } from '@/components/ui/Skeleton';
 
 interface FileWithPreview extends File {
   preview?: string;
@@ -199,13 +200,13 @@ export default function RequestDetailPage() {
   const getFileIcon = (type: string) => {
     if (type === 'application/pdf') {
       return (
-        <svg className="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="w-8 h-8 text-[var(--color-error)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-2 16H8v-2h4v2zm0-4H8v-2h4v2zm0-4H8V8h4v2z" />
         </svg>
       );
     }
     return (
-      <svg className="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-8 h-8 text-[var(--color-primary)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
       </svg>
     );
@@ -213,18 +214,54 @@ export default function RequestDetailPage() {
 
   if (isLoading) {
     return (
-      <div className="flex items-center justify-center min-h-[calc(100vh-200px)]">
-        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600" aria-label="Loading" />
+      <div className="space-y-6 animate-pulse">
+        {/* Header Skeleton */}
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <Skeleton variant="text" width="40%" height="2rem" />
+            <Skeleton variant="text" width="30%" height="1rem" className="mt-1" />
+          </div>
+          <div className="flex items-center gap-3">
+            <Skeleton variant="rectangular" width="120px" height="2.5rem" />
+            <Skeleton variant="rectangular" width="120px" height="2.5rem" />
+            <Skeleton variant="rectangular" width="140px" height="2.5rem" />
+          </div>
+        </div>
+
+        {/* Status Banner Skeleton */}
+        <SkeletonCard />
+
+        {/* Customer Info & Description Skeleton */}
+        <div className="grid gap-6 md:grid-cols-2">
+          <SkeletonCard />
+          <SkeletonCard />
+        </div>
+
+        {/* Attachments Skeleton */}
+        <SkeletonCard />
+
+        {/* Status History Skeleton */}
+        <SkeletonCard />
       </div>
     );
   }
 
   if (error || !request) {
     return (
-      <div className="text-center py-12">
-        <h1 className="text-2xl font-bold text-gray-900">Error</h1>
-        <p className="mt-2 text-gray-600">{error || 'Request not found'}</p>
-        <Button variant="secondary" className="mt-4" onClick={() => router.push('/admin/requests')}>
+      <div className="text-center py-16">
+        <div className="w-16 h-16 mx-auto mb-4 bg-[var(--color-error-bg)] rounded-full flex items-center justify-center">
+          <svg className="w-8 h-8 text-[var(--color-error)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+          </svg>
+        </div>
+        <h1 className="text-2xl font-bold text-[var(--color-text)]">{error ? 'Error Loading Request' : 'Request Not Found'}</h1>
+        <p className="mt-2 text-[var(--color-text-muted)] max-w-md mx-auto">
+          {error || 'The request you are looking for does not exist or has been removed.'}
+        </p>
+        <Button variant="primary" className="mt-6" onClick={() => router.push('/admin/requests')}>
+          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
           Back to Requests
         </Button>
       </div>
@@ -242,8 +279,8 @@ export default function RequestDetailPage() {
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-gray-900">Request Details</h1>
-          <p className="text-sm text-gray-500 mt-1">ID: {request.requestId}</p>
+          <h1 className="text-2xl font-bold text-[var(--color-text)]">Request Details</h1>
+          <p className="text-sm text-[var(--color-text-muted)] mt-1">ID: {request.requestId}</p>
         </div>
         <div className="flex items-center gap-3">
           <Button variant="secondary" onClick={() => router.push('/admin/requests')}>
@@ -259,31 +296,33 @@ export default function RequestDetailPage() {
       </div>
 
       {/* Status Banner */}
-      <Card>
+      <Card className="border-[var(--color-border)]">
         <CardContent className="py-4 px-6">
-          <div className="flex items-center justify-between">
-            <div>
-              <span className="text-sm font-medium text-gray-500">Current Status:</span>
-              <span className={`ml-2 inline-flex px-3 py-1 text-sm font-semibold rounded-full ${getStatusColor(request.status)}`}>
-                {getStatusLabel(request.status)}
-              </span>
+          <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <div className="p-3 rounded-xl" style={{ backgroundColor: `var(--color-${getStatusColor(request.status)}-bg)`, border: `1px solid var(--color-${getStatusColor(request.status)}-border)` }}>
+                <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot className="text-sm px-3 py-1">
+                  {getStatusLabel(request.status)}
+                </Badge>
+              </div>
+              <div>
+                <p className="text-sm font-medium text-[var(--color-text-muted)]">Current Status</p>
+                <p className="text-lg font-semibold text-[var(--color-text)]">{getStatusLabel(request.status)}</p>
+              </div>
             </div>
-            <div className="text-sm text-gray-500">
-              Created: {new Date(request.createdAt).toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
-              {' | '}
-              Updated: {new Date(request.updatedAt).toLocaleDateString('pt-BR', {
-                day: '2-digit',
-                month: '2-digit',
-                year: 'numeric',
-                hour: '2-digit',
-                minute: '2-digit',
-              })}
+            <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-muted)]">
+              <div className="flex items-center gap-1.5">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span>Created: {new Date(request.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+                </svg>
+                <span>Updated: {new Date(request.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+              </div>
             </div>
           </div>
         </CardContent>
@@ -293,30 +332,67 @@ export default function RequestDetailPage() {
       <div className="grid gap-6 md:grid-cols-2">
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">Customer Information</h2>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <h2 className="text-lg font-semibold text-[var(--color-text)]">Customer Information</h2>
+            </div>
           </CardHeader>
-          <CardContent className="space-y-4">
-            <div>
-              <label className="text-sm font-medium text-gray-500">Name</label>
-              <p className="mt-1 text-gray-900">{request.customer.name}</p>
+          <CardContent className="space-y-5">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Name</label>
+                <p className="mt-0.5 text-[var(--color-text)]">{request.customer.name}</p>
+              </div>
             </div>
-            <div>
-              <label className="text-sm font-medium text-gray-500">Email</label>
-              <p className="mt-1 text-gray-900">{request.customer.email}</p>
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Email</label>
+                <p className="mt-0.5 text-[var(--color-text)]">{request.customer.email}</p>
+              </div>
             </div>
-            <div>
-              <label className="text-sm font-medium text-gray-500">Phone</label>
-              <p className="mt-1 text-gray-900">{request.customer.phone}</p>
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 p-2 rounded-lg bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
+                </svg>
+              </div>
+              <div>
+                <label className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">Phone</label>
+                <p className="mt-0.5 text-[var(--color-text)]">{request.customer.phone}</p>
+              </div>
             </div>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">Description</h2>
+            <div className="flex items-center gap-2">
+              <div className="p-2 rounded-lg bg-[var(--color-info-bg)] text-[var(--color-info)]">
+                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                </svg>
+              </div>
+              <h2 className="text-lg font-semibold text-[var(--color-text)]">Description</h2>
+            </div>
           </CardHeader>
           <CardContent>
-            <p className="text-gray-900 whitespace-pre-wrap">{request.description}</p>
+            <div className="bg-[var(--color-surface-hover)] rounded-lg p-4">
+              <p className="text-[var(--color-text)] whitespace-pre-wrap">{request.description}</p>
+            </div>
           </CardContent>
         </Card>
       </div>
@@ -324,25 +400,35 @@ export default function RequestDetailPage() {
       {/* Attachments */}
       <Card>
         <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-          <h2 className="text-lg font-semibold text-gray-900">Attachments</h2>
+          <div className="flex items-center gap-2">
+            <div className="p-2 rounded-lg bg-[var(--color-warning-bg)] text-[var(--color-warning)]">
+              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+              </svg>
+            </div>
+            <div>
+              <h2 className="text-lg font-semibold text-[var(--color-text)]">Attachments</h2>
+              <p className="text-xs text-[var(--color-text-muted)]">{request.attachments.length} of 5 files uploaded</p>
+            </div>
+          </div>
           <FileUpload
             files={uploadFiles}
             onFilesChange={setUploadFiles}
-            disabled={isUploading}
+            disabled={isUploading || request.attachments.length >= 5}
             maxFiles={5 - request.attachments.length}
           />
         </CardHeader>
         <CardContent>
           {uploadError && (
-            <div className="mb-4 p-3 text-sm text-red-600 bg-red-50 border border-red-200 rounded-lg" role="alert">
+            <div className="mb-4 p-3 text-sm text-[var(--color-error)] bg-[var(--color-error-bg)] border border-[var(--color-error-border)] rounded-lg" role="alert">
               {uploadError}
             </div>
           )}
 
           {uploadFiles.length > 0 && (
-            <div className="mb-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <p className="text-sm font-medium text-blue-800 mb-2">Files ready to upload:</p>
-              <ul className="space-y-1 text-sm text-blue-700">
+            <div className="mb-4 p-4 bg-[var(--color-info-bg)] border border-[var(--color-info-border)] rounded-lg">
+              <p className="text-sm font-medium text-[var(--color-info)] mb-2">Files ready to upload:</p>
+              <ul className="space-y-1 text-sm text-[var(--color-info)]">
                 {uploadFiles.map((file) => (
                   <li key={file.id} className="flex items-center justify-between">
                     <span>{file.name} ({formatFileSize(file.size)})</span>
@@ -358,52 +444,58 @@ export default function RequestDetailPage() {
           )}
 
           {request.attachments.length === 0 && uploadFiles.length === 0 && (
-            <p className="text-center text-gray-500 py-8">No attachments yet.</p>
+            <div className="text-center py-12">
+              <div className="w-16 h-16 mx-auto mb-4 bg-[var(--color-border)] rounded-full flex items-center justify-center">
+                <svg className="w-8 h-8 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M15.172 7l-6.586 6.586a2 2 0 102.828 2.828l6.414-6.586a4 4 0 00-5.656-5.656l-6.415 6.585a6 6 0 108.486 8.486L20.5 13" />
+                </svg>
+              </div>
+              <h3 className="text-sm font-medium text-[var(--color-text)]">No attachments yet</h3>
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">Upload files to add attachments to this request</p>
+            </div>
           )}
 
           {request.attachments.length > 0 && (
-            <div className="space-y-3" role="list" aria-label="Attachments">
+            <div className="space-y-2" role="list" aria-label="Attachments">
               {request.attachments.map((attachment: Attachment) => (
                 <div
                   key={attachment.fileId}
-                  className="flex items-center justify-between p-4 bg-gray-50 rounded-lg border border-gray-200"
+                  className="flex items-center justify-between p-4 bg-[var(--color-surface-hover)] rounded-lg border border-[var(--color-border)] hover:border-[var(--color-border-strong)] transition-colors"
                   role="listitem"
                 >
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="flex-shrink-0">{getFileIcon(attachment.mimeType)}</div>
+                    <div className="flex-shrink-0 w-12 h-12 rounded-lg flex items-center justify-center" style={{ backgroundColor: `var(--color-${attachment.mimeType === 'application/pdf' ? 'error' : 'primary'}-bg)` }}>
+                      {getFileIcon(attachment.mimeType)}
+                    </div>
                     <div className="min-w-0">
-                      <p className="text-sm font-medium text-gray-900 truncate" title={attachment.originalName}>
+                      <p className="text-sm font-medium text-[var(--color-text)] truncate" title={attachment.originalName}>
                         {attachment.originalName}
                       </p>
-                      <p className="text-xs text-gray-500">
-                        {formatFileSize(attachment.size)} ·{' '}
-                        {new Date(attachment.uploadedAt).toLocaleDateString('pt-BR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
+                      <p className="text-xs text-[var(--color-text-muted)] flex items-center gap-2">
+                        <span>{formatFileSize(attachment.size)}</span>
+                        <span aria-hidden="true">·</span>
+                        <time>{new Date(attachment.uploadedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</time>
                       </p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <Button
-                      variant="secondary"
+                      variant="ghost"
                       size="sm"
                       onClick={() => handleDownloadAttachment(attachment)}
                       aria-label={`Download ${attachment.originalName}`}
+                      className="p-2"
                     >
-                      <svg className="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                       </svg>
-                      Download
                     </Button>
                     <Button
-                      variant="danger"
+                      variant="ghost"
                       size="sm"
                       onClick={() => setDeleteAttachmentId(attachment.fileId)}
                       aria-label={`Delete ${attachment.originalName}`}
+                      className="p-2 text-[var(--color-error)] hover:bg-[var(--color-error-bg)]"
                     >
                       <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -418,51 +510,80 @@ export default function RequestDetailPage() {
       </Card>
 
       {/* Status History */}
-      {request.statusHistory.length > 0 && (
-        <Card>
-          <CardHeader>
-            <h2 className="text-lg font-semibold text-gray-900">Status History</h2>
-          </CardHeader>
-          <CardContent>
-            <div className="space-y-3">
-              {request.statusHistory
-                .slice()
-                .reverse()
-                .map((transition: { from: RequestStatus; to: RequestStatus; at: string; by: 'customer' | 'admin'; adminId?: string }, index: number) => (
-                  <div key={index} className="flex items-center gap-4 p-3 bg-gray-50 rounded-lg">
-                    <div className="flex-shrink-0 w-8 h-8 rounded-full bg-blue-100 flex items-center justify-center">
-                      <span className="text-xs font-medium text-blue-600">{request.statusHistory.length - index}</span>
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-sm font-medium text-gray-900">
-                        <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full mr-2 ${getStatusColor(transition.from)}`}>
-                          {getStatusLabel(transition.from)}
-                        </span>
-                        <svg className="w-4 h-4 inline mx-2 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
-                        </svg>
-                        <span className={`inline-flex px-2 py-0.5 text-xs font-semibold rounded-full ${getStatusColor(transition.to)}`}>
-                          {getStatusLabel(transition.to)}
-                        </span>
-                      </p>
-                      <p className="text-xs text-gray-500">
-                        By {transition.by === 'admin' ? 'Admin' : 'Customer'}{' '}
-                        {transition.adminId ? `(${transition.adminId.slice(0, 8)}...)` : ''} ·
-                        {new Date(transition.at).toLocaleDateString('pt-BR', {
-                          day: '2-digit',
-                          month: '2-digit',
-                          year: 'numeric',
-                          hour: '2-digit',
-                          minute: '2-digit',
-                        })}
-                      </p>
-                    </div>
-                  </div>
-                ))}
+      <Card>
+        <CardHeader>
+          <h2 className="text-lg font-semibold text-[var(--color-text)]">Status History</h2>
+        </CardHeader>
+        <CardContent>
+          {request.statusHistory.length > 0 ? (
+            <div className="relative">
+              {/* Timeline line */}
+              <div className="absolute left-4 top-0 bottom-0 w-0.5 bg-[var(--color-border)]" aria-hidden="true" />
+              <div className="space-y-6 pl-12">
+                {request.statusHistory
+                  .slice()
+                  .reverse()
+                  .map((transition: { from: RequestStatus; to: RequestStatus; at: string; by: 'customer' | 'admin'; adminId?: string }, index: number) => {
+                    const isLast = index === request.statusHistory.length - 1;
+                    const fromColor = getStatusColor(transition.from);
+                    const toColor = getStatusColor(transition.to);
+                    return (
+                      <div key={index} className="relative">
+                        {/* Timeline dot */}
+                        <div className="absolute -left-12 w-8 h-8 rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] z-10"
+                          style={{ backgroundColor: `var(--color-${toColor})` }}>
+                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
+                          </svg>
+                        </div>
+                        {/* Connecting line for non-last items */}
+                        {!isLast && (
+                          <div className="absolute -left-10 top-8 bottom-0 w-0.5 bg-[var(--color-border)]" aria-hidden="true" />
+                        )}
+                        <div className="bg-[var(--color-surface-hover)] rounded-lg p-4">
+                          <div className="flex items-center gap-3 flex-wrap">
+                            <span className="text-xs font-medium text-[var(--color-text-muted)] uppercase tracking-wider">
+                              {new Date(transition.at).toLocaleDateString('pt-BR', {
+                                day: '2-digit',
+                                month: '2-digit',
+                                year: 'numeric',
+                                hour: '2-digit',
+                                minute: '2-digit',
+                              })}
+                            </span>
+                            <Badge variant={fromColor as BadgeProps['variant']} className="flex-shrink-0">
+                              {getStatusLabel(transition.from)}
+                            </Badge>
+                            <svg className="w-4 h-4 text-[var(--color-text-muted)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
+                            </svg>
+                            <Badge variant={toColor as BadgeProps['variant']} className="flex-shrink-0">
+                              {getStatusLabel(transition.to)}
+                            </Badge>
+                          </div>
+                          <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+                            By {transition.by === 'admin' ? 'Admin' : 'Customer'}{' '}
+                            {transition.adminId ? `(${transition.adminId.slice(0, 8)}...)` : ''}
+                          </p>
+                        </div>
+                      </div>
+                    );
+                  })}
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      )}
+          ) : (
+            <div className="text-center py-12">
+              <div className="w-16 h-16 mx-auto mb-4 bg-[var(--color-border)] rounded-full flex items-center justify-center">
+                <svg className="w-8 h-8 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.5} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+              <h3 className="text-sm font-medium text-[var(--color-text)]">No status history</h3>
+              <p className="mt-1 text-sm text-[var(--color-text-muted)]">Status changes will appear here once the request is updated</p>
+            </div>
+          )}
+        </CardContent>
+      </Card>
 
       {/* Edit Modal */}
       <Modal
@@ -504,7 +625,7 @@ export default function RequestDetailPage() {
             disabled={isEditLoading}
           />
           <div className="w-full">
-            <label htmlFor="description" className="block text-sm font-medium text-gray-700 mb-1">
+            <label htmlFor="description" className="block text-sm font-medium text-[var(--color-text-muted)] mb-1">
               Description
             </label>
             <textarea
@@ -515,23 +636,24 @@ export default function RequestDetailPage() {
                 if (editErrors.description) setEditErrors((prev) => ({ ...prev, description: '' }));
               }}
               className={`
-                w-full px-3 py-2 border rounded-lg text-gray-900 placeholder-gray-400
-                focus:outline-none focus:ring-2 focus:ring-offset-0
-                transition-colors
+                w-full px-3 py-2 border rounded-lg
+                bg-[var(--color-surface)] text-[var(--color-text)] placeholder-[var(--color-text-muted)]
+                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0
+                transition-colors duration-150
                 min-h-[120px] resize-y
                 ${editErrors.description
-                  ? 'border-red-500 focus:ring-red-500 focus:border-red-500'
-                  : 'border-gray-300 focus:ring-blue-500 focus:border-blue-500'
+                  ? 'border-[var(--color-error)] focus-visible:ring-[var(--color-error)] focus-visible:border-[var(--color-error)]'
+                  : 'border-[var(--color-border)] focus-visible:ring-[var(--color-primary)] focus-visible:border-[var(--color-primary)]'
                 }
               `}
               disabled={isEditLoading}
               rows={4}
             />
             {editErrors.description && (
-              <p className="mt-1 text-sm text-red-600" role="alert">{editErrors.description}</p>
+              <p className="mt-1 text-sm text-[var(--color-error)]" role="alert">{editErrors.description}</p>
             )}
           </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--color-border)]">
             <Button type="button" variant="secondary" onClick={() => setIsEditModalOpen(false)} disabled={isEditLoading}>
               Cancel
             </Button>
@@ -561,7 +683,7 @@ export default function RequestDetailPage() {
             placeholder="Select new status"
             disabled={isStatusLoading}
           />
-          <div className="flex justify-end gap-3 pt-4 border-t border-gray-200">
+          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--color-border)]">
             <Button variant="secondary" onClick={() => setIsStatusModalOpen(false)} disabled={isStatusLoading}>
               Cancel
             </Button>
@@ -586,3 +708,6 @@ export default function RequestDetailPage() {
     </div>
   );
 }
+
+// Import BadgeProps for type
+import type { BadgeProps } from '@/components/ui/Badge';

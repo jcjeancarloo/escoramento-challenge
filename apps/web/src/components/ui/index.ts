@@ -12,3 +12,4 @@ export { Avatar, AvatarGroup } from './Avatar';
 export { Badge, StatusBadge } from './Badge';
 export { Tooltip } from './Tooltip';
 export { StatsCard } from './StatsCard';
+export { Skeleton, SkeletonText, SkeletonCard, SkeletonTable, SkeletonForm, SkeletonDetailRow } from './Skeleton';
