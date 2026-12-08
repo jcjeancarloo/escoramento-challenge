@@ -238,7 +238,7 @@ export default function RequestsPage() {
                         <Td className="font-medium text-[var(--color-text)]">{request.customerName}</Td>
                         <Td className="text-[var(--color-text-muted)]">{request.customerEmail}</Td>
                         <Td>
-                          <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot>
+                          <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot data-testid={`status-badge-${request.requestId}`}>
                             {getStatusLabel(request.status)}
                           </Badge>
                         </Td>

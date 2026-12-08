@@ -300,7 +300,7 @@ export default function RequestDetailPage() {
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3">
               <div className="p-3 rounded-xl" style={{ backgroundColor: `var(--color-${getStatusColor(request.status)}-bg)`, border: `1px solid var(--color-${getStatusColor(request.status)}-border)` }}>
-                <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot className="text-sm px-3 py-1">
+                <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot className="text-sm px-3 py-1" data-testid="status-badge">
                   {getStatusLabel(request.status)}
                 </Badge>
               </div>
