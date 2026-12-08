@@ -7,7 +7,7 @@ import {
   type CreateRequestInput,
   type CreateRequestResponse,
 } from '@escoramento/contracts';
-import { validateFiles, MAX_FILES, type FileWithPreview } from '@/lib/validation';
+import { validateFiles, type FileWithPreview } from '@/lib/validation';
 import { api, ApiError } from '@/lib/api';
 import { Button, Input, Textarea, FileUpload, Alert, Card, CardContent, CardHeader, Skeleton, SkeletonForm } from '@/components/ui';
 
@@ -179,6 +179,7 @@ export default function NewRequestPage() {
                 required
                 autoComplete="name"
                 disabled={isSubmitting}
+                testId="customer-name-input"
               />
 
               <Input
@@ -192,6 +193,7 @@ export default function NewRequestPage() {
                 required
                 autoComplete="email"
                 disabled={isSubmitting}
+                testId="customer-email-input"
               />
 
               <Input
@@ -205,6 +207,7 @@ export default function NewRequestPage() {
                 required
                 autoComplete="tel"
                 disabled={isSubmitting}
+                testId="customer-phone-input"
               />
 
               <Textarea
@@ -217,6 +220,7 @@ export default function NewRequestPage() {
                 required
                 rows={4}
                 disabled={isSubmitting}
+                testId="customer-description-input"
               />
 
               <div>
@@ -227,6 +231,7 @@ export default function NewRequestPage() {
                   files={files}
                   onFilesChange={handleFilesChange}
                   disabled={isSubmitting}
+                  testId="customer-file-upload"
                 />
                 {errors.files && (
                   <Alert variant="error" className="mt-2" title="File Errors">
@@ -247,6 +252,7 @@ export default function NewRequestPage() {
                   className="w-full"
                   isLoading={isSubmitting}
                   disabled={isSubmitting}
+                  testId="customer-submit-button"
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit Request'}
                 </Button>

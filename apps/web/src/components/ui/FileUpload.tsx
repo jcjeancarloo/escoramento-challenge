@@ -11,6 +11,7 @@ interface FileUploadProps {
   maxFileSize?: number;
   acceptedTypes?: readonly AllowedMimeType[];
   disabled?: boolean;
+  testId?: string;
 }
 
 export function FileUpload({
@@ -20,6 +21,7 @@ export function FileUpload({
   maxFileSize = MAX_FILE_SIZE,
   acceptedTypes = ALLOWED_MIME_TYPES as readonly AllowedMimeType[],
   disabled = false,
+  testId,
 }: FileUploadProps) {
   const [isDragActive, setIsDragActive] = useState(false);
   const [validationErrors, setValidationErrors] = useState<string[]>([]);
@@ -151,6 +153,7 @@ export function FileUpload({
           disabled={disabled || files.length >= maxFiles}
           className="sr-only"
           aria-label="Select files"
+          data-testid={testId}
         />
 
         <div className="space-y-3">

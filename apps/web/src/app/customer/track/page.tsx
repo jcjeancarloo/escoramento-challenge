@@ -4,7 +4,7 @@ import { useState, FormEvent, ChangeEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import { TrackQuerySchema, type TrackResponse } from '@escoramento/contracts';
 import { api, ApiError } from '@/lib/api';
-import { Button, Input, Card, CardContent, CardHeader, Alert, Skeleton } from '@/components/ui';
+import { Button, Input, Card, CardContent, Alert, Skeleton } from '@/components/ui';
 
 interface FormData {
   requestId: string;
@@ -188,6 +188,7 @@ export default function TrackPage() {
                     required
                     autoComplete="off"
                     disabled={isLoading}
+                    testId="track-request-id-input"
                   />
 
                   <Input
@@ -201,6 +202,7 @@ export default function TrackPage() {
                     required
                     autoComplete="off"
                     disabled={isLoading}
+                    testId="track-token-input"
                   />
 
                   <div className="pt-4">
@@ -211,6 +213,7 @@ export default function TrackPage() {
                       className="w-full"
                       isLoading={isLoading}
                       disabled={isLoading}
+                      testId="track-submit-button"
                     >
                       {isLoading ? 'Checking...' : 'Track Status'}
                     </Button>

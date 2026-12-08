@@ -3,8 +3,8 @@
 import { useState, useEffect, useCallback } from 'react';
 import Link from 'next/link';
 import { api, RequestStats } from '@/lib/api';
-import { RequestStatus, RequestListResponse, RequestListItem } from '@/lib/validation';
-import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/validation';
+import { RequestStatus, RequestListItem } from '@/lib/validation';
+import { getStatusLabel, getStatusColor } from '@/lib/validation';
 import { Button } from '@/components/ui/Button';
 import { Select } from '@/components/ui/Select';
 import { Card, CardHeader, CardContent } from '@/components/ui/Card';

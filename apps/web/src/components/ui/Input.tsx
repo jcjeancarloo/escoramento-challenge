@@ -6,10 +6,11 @@ interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
   label: string;
   error?: string;
   helperText?: string;
+  testId?: string;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(
-  ({ className = '', label, error, helperText, id, ...props }, ref) => {
+  ({ className = '', label, error, helperText, id, testId, ...props }, ref) => {
     const inputId = id || label.toLowerCase().replace(/\s+/g, '-');
 
     return (
@@ -32,6 +33,7 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(
           `}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? `${inputId}-error` : helperText ? `${inputId}-helper` : undefined}
+          data-testid={testId}
           {...props}
         />
         {error && (

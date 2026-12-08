@@ -2,6 +2,7 @@
 
 import { TableHTMLAttributes, forwardRef, TdHTMLAttributes, ThHTMLAttributes, HTMLAttributes } from 'react';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TableProps extends TableHTMLAttributes<HTMLTableElement> {}
 
 export const Table = forwardRef<HTMLTableElement, TableProps>(
@@ -18,6 +19,7 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
 
 Table.displayName = 'Table';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TheadProps extends HTMLAttributes<HTMLTableSectionElement> {}
 
 export const Thead = forwardRef<HTMLTableSectionElement, TheadProps>(
@@ -32,6 +34,7 @@ export const Thead = forwardRef<HTMLTableSectionElement, TheadProps>(
 
 Thead.displayName = 'Thead';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TbodyProps extends HTMLAttributes<HTMLTableSectionElement> {}
 
 export const Tbody = forwardRef<HTMLTableSectionElement, TbodyProps>(
@@ -46,6 +49,7 @@ export const Tbody = forwardRef<HTMLTableSectionElement, TbodyProps>(
 
 Tbody.displayName = 'Tbody';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TrProps extends HTMLAttributes<HTMLTableRowElement> {}
 
 export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
@@ -60,6 +64,7 @@ export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
 
 Tr.displayName = 'Tr';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface ThProps extends ThHTMLAttributes<HTMLTableCellElement> {}
 
 export const Th = forwardRef<HTMLTableCellElement, ThProps>(
@@ -79,6 +84,7 @@ export const Th = forwardRef<HTMLTableCellElement, ThProps>(
 
 Th.displayName = 'Th';
 
+// eslint-disable-next-line @typescript-eslint/no-empty-object-type
 interface TdProps extends TdHTMLAttributes<HTMLTableCellElement> {}
 
 export const Td = forwardRef<HTMLTableCellElement, TdProps>(

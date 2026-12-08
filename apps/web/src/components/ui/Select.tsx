@@ -8,10 +8,11 @@ interface SelectProps extends SelectHTMLAttributes<HTMLSelectElement> {
   helperText?: string;
   options: { value: string; label: string }[];
   placeholder?: string;
+  testId?: string;
 }
 
 export const Select = forwardRef<HTMLSelectElement, SelectProps>(
-  ({ className = '', label, error, helperText, id, options, placeholder, ...props }, ref) => {
+  ({ className = '', label, error, helperText, id, options, placeholder, testId, ...props }, ref) => {
     const selectId = id || label.toLowerCase().replace(/\s+/g, '-');
 
     return (
@@ -34,6 +35,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(
           `}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? `${selectId}-error` : helperText ? `${selectId}-helper` : undefined}
+          data-testid={testId}
           {...props}
         >
           {placeholder && (

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { ReactNode, useState, useRef, useEffect, MouseEvent, FocusEvent, isValidElement, cloneElement, RefObject } from 'react';
+import React, { ReactNode, useState, useRef, useEffect, MouseEvent, FocusEvent, isValidElement, cloneElement } from 'react';
 import { createPortal } from 'react-dom';
 
 interface TooltipProps {
@@ -49,17 +49,9 @@ export function Tooltip({ content, children, position = 'top', delay = 200, disa
     showTooltip();
   };
 
-  const handleMouseLeave = () => {
-    hideTooltip();
-  };
-
   const handleFocus = (e: FocusEvent<HTMLElement>) => {
     triggerRef.current = e.currentTarget;
     showTooltip();
-  };
-
-  const handleBlur = () => {
-    hideTooltip();
   };
 
   useEffect(() => {

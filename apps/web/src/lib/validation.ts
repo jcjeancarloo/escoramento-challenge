@@ -1,17 +1,10 @@
-import { z } from 'zod';
 import {
   CreateRequestSchema,
-  CreateRequestResponseSchema,
   TrackQuerySchema,
-  TrackResponseSchema,
   UpdateRequestSchema,
   StatusChangeSchema,
   AdminLoginSchema,
   PaginationQuerySchema,
-  RequestListResponseSchema,
-  RequestListItemSchema,
-  RequestResponseSchema,
-  UploadAttachmentResponseSchema,
   type CreateRequestInput,
   type CreateRequestResponse,
   type TrackQuery,
@@ -27,7 +20,6 @@ import {
   type UploadAttachmentResponse,
   VALID_TRANSITIONS,
   isValidTransition,
-  AttachmentSchema,
   type Attachment,
 } from '@escoramento/contracts';
 

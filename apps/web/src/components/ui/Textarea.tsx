@@ -6,10 +6,11 @@ interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement> {
   label: string;
   error?: string;
   helperText?: string;
+  testId?: string;
 }
 
 export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
-  ({ className = '', label, error, helperText, id, ...props }, ref) => {
+  ({ className = '', label, error, helperText, id, testId, ...props }, ref) => {
     const textareaId = id || label.toLowerCase().replace(/\s+/g, '-');
 
     return (
@@ -32,6 +33,7 @@ export const Textarea = forwardRef<HTMLTextAreaElement, TextareaProps>(
           `}
           aria-invalid={error ? 'true' : 'false'}
           aria-describedby={error ? `${textareaId}-error` : helperText ? `${textareaId}-helper` : undefined}
+          data-testid={testId}
           {...props}
         />
         {error && (

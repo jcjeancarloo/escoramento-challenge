@@ -4,4 +4,4 @@ const nextConfig = {
   transpilePackages: ['@escoramento/contracts'],
 };
 
-module.exports = nextConfig;
+export default nextConfig;

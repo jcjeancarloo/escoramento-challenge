@@ -2,14 +2,18 @@
   "name": "@escoramento/web",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "scripts": {
     "dev": "next dev -p 3000",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "test:watch": "vitest"
+    "test:watch": "vitest",
+    "test:e2e": "playwright test",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:ui": "playwright test --ui"
   },
   "dependencies": {
     "@escoramento/contracts": "workspace:*",
@@ -20,13 +24,14 @@
   },
   "devDependencies": {
     "@escoramento/config": "workspace:*",
+    "@escoramento/eslint-config": "workspace:*",
     "@escoramento/tsconfig": "workspace:*",
+    "@playwright/test": "^1.45.0",
     "@types/node": "^22.0.0",
     "@types/react": "^18.3.0",
     "@types/react-dom": "^18.3.0",
+    "eslint": "^9.0.0",
     "typescript": "^5.6.0",
-    "vitest": "^2.1.0",
-    "eslint": "^8.57.0",
-    "eslint-config-next": "^14.2.0"
+    "vitest": "^2.1.0"
   }
 }

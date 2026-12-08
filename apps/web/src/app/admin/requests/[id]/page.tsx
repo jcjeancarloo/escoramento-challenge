@@ -14,12 +14,11 @@ import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/valid
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import { Select } from '@/components/ui/Select';
-import { Textarea } from '@/components/ui/Textarea';
-import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/Card';
+import { Card, CardHeader, CardContent } from '@/components/ui/Card';
 import { Modal, ConfirmModal } from '@/components/ui/Modal';
 import { FileUpload } from '@/components/ui/FileUpload';
 import { Badge } from '@/components/ui/Badge';
-import { Skeleton, SkeletonText, SkeletonDetailRow, SkeletonCard } from '@/components/ui/Skeleton';
+import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
 
 interface FileWithPreview extends File {
   preview?: string;
@@ -480,7 +479,7 @@ export default function RequestDetailPage() {
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Button
-                      variant="ghost"
+                      variant="secondary"
                       size="sm"
                       onClick={() => handleDownloadAttachment(attachment)}
                       aria-label={`Download ${attachment.originalName}`}
@@ -491,7 +490,7 @@ export default function RequestDetailPage() {
                       </svg>
                     </Button>
                     <Button
-                      variant="ghost"
+                      variant="secondary"
                       size="sm"
                       onClick={() => setDeleteAttachmentId(attachment.fileId)}
                       aria-label={`Delete ${attachment.originalName}`}
