@@ -128,10 +128,11 @@ export interface FileWithPreview extends File {
 
 export function validateFile(file: File): { valid: boolean; error?: string } {
   if (!ALLOWED_MIME_TYPES.includes(file.type as typeof ALLOWED_MIME_TYPES[number])) {
-    return { valid: false, error: 'File type not allowed. Use PDF, PNG, or JPEG.' };
+    const ext = file.name.split('.').pop()?.toLowerCase() ?? 'unknown';
+    return { valid: false, error: `Tipo '${ext}' não permitido. Use PDF, PNG ou JPEG.` };
   }
   if (file.size > MAX_FILE_SIZE) {
-    return { valid: false, error: 'File size exceeds 10MB limit.' };
+    return { valid: false, error: `Arquivo '${file.name}' excede 10MB.` };
   }
   return { valid: true };
 }
@@ -141,13 +142,13 @@ export function validateFiles(files: FileList | File[]): { valid: boolean; error
   const errors: string[] = [];
 
   if (fileArray.length > MAX_FILES) {
-    errors.push(`Maximum of ${MAX_FILES} files allowed.`);
+    errors.push(`Máximo de ${MAX_FILES} arquivos permitidos.`);
   }
 
   fileArray.forEach((file, index) => {
     const validation = validateFile(file);
     if (!validation.valid && validation.error) {
-      errors.push(`File ${index + 1} (${file.name}): ${validation.error}`);
+      errors.push(`Arquivo ${index + 1} (${file.name}): ${validation.error}`);
     }
   });
 

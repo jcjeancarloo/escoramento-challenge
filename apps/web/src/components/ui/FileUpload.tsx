@@ -1,7 +1,8 @@
 'use client';
 
 import { useCallback, useRef, useState, DragEvent, ChangeEvent } from 'react';
-import { validateFiles, validateFile, ALLOWED_MIME_TYPES, MAX_FILE_SIZE, MAX_FILES, type FileWithPreview, type AllowedMimeType } from '@/lib/validation';
+import { validateFiles, ALLOWED_MIME_TYPES, MAX_FILE_SIZE, MAX_FILES, type FileWithPreview, type AllowedMimeType } from '@/lib/validation';
+import { Alert } from './Alert';
 
 interface FileUploadProps {
   files: FileWithPreview[];
@@ -21,6 +22,7 @@ export function FileUpload({
   disabled = false,
 }: FileUploadProps) {
   const [isDragActive, setIsDragActive] = useState(false);
+  const [validationErrors, setValidationErrors] = useState<string[]>([]);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const generateId = () => Math.random().toString(36).substring(2, 15);
@@ -40,10 +42,11 @@ export function FileUpload({
     (newFiles: File[]) => {
       const validation = validateFiles(newFiles);
       if (!validation.valid) {
-        alert(validation.errors.join('\n'));
+        setValidationErrors(validation.errors);
         return;
       }
 
+      setValidationErrors([]);
       const filesWithPreviews = createPreviews(newFiles);
       const updatedFiles = [...files, ...filesWithPreviews].slice(0, maxFiles);
       onFilesChange(updatedFiles);
@@ -106,13 +109,13 @@ export function FileUpload({
   const getFileIcon = (type: string) => {
     if (type === 'application/pdf') {
       return (
-        <svg className="w-8 h-8 text-red-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+        <svg className="w-8 h-8 text-[var(--color-error)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
           <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-2 16H8v-2h4v2zm0-4H8v-2h4v2zm0-4H8V8h4v2z" />
         </svg>
       );
     }
     return (
-      <svg className="w-8 h-8 text-blue-500" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+      <svg className="w-8 h-8 text-[var(--color-primary)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
         <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
       </svg>
     );
@@ -122,9 +125,9 @@ export function FileUpload({
     <div className="w-full">
       <div
         className={`
-          border-2 border-dashed rounded-lg p-6 text-center transition-colors
-          ${isDragActive ? 'border-blue-500 bg-blue-50' : 'border-gray-300'}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-blue-400'}
+          border-2 border-dashed rounded-lg p-6 text-center transition-colors duration-150
+          ${isDragActive ? 'border-[var(--color-primary)] bg-[var(--color-primary-light)]' : 'border-[var(--color-border)]'}
+          ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--color-primary)]'}
         `}
         onDrop={onDrop}
         onDragOver={onDragOver}
@@ -154,7 +157,7 @@ export function FileUpload({
           <div className="flex justify-center">
             <div className={`
               w-16 h-16 rounded-full flex items-center justify-center mx-auto
-              ${isDragActive ? 'bg-blue-100 text-blue-600' : 'bg-gray-100 text-gray-500'}
+              ${isDragActive ? 'bg-[var(--color-primary-light)] text-[var(--color-primary)]' : 'bg-[var(--color-surface-hover)] text-[var(--color-text-muted)]'}
             `}>
               <svg
                 className="w-8 h-8"
@@ -174,38 +177,48 @@ export function FileUpload({
           </div>
 
           <div>
-            <p className="text-sm font-medium text-gray-900">
+            <p className="text-sm font-medium text-[var(--color-text)]">
               {isDragActive ? 'Drop files here...' : 'Drag & drop files here, or click to select'}
             </p>
-            <p className="text-xs text-gray-500 mt-1">
+            <p className="text-xs text-[var(--color-text-muted)] mt-1">
               {acceptedTypes.map((t) => t.split('/')[1]?.toUpperCase() ?? t).join(', ')} · Max {maxFileSize / (1024 * 1024)}MB each · Up to {maxFiles} files
             </p>
           </div>
         </div>
       </div>
 
+      {validationErrors.length > 0 && (
+        <Alert variant="error" title="Erro na validação" className="mt-4">
+          <ul className="list-disc list-inside space-y-1 text-sm">
+            {validationErrors.map((error, index) => (
+              <li key={index}>{error}</li>
+            ))}
+          </ul>
+        </Alert>
+      )}
+
       {files.length > 0 && (
         <div className="mt-4 space-y-2" role="list" aria-label="Selected files">
           {files.map((file) => (
             <div
               key={file.id}
-              className="flex items-center justify-between p-3 bg-gray-50 rounded-lg border border-gray-200"
+              className="flex items-center justify-between p-3 bg-[var(--color-surface-hover)] rounded-lg border border-[var(--color-border)]"
               role="listitem"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
                 <div className="flex-shrink-0">{getFileIcon(file.type)}</div>
                 <div className="min-w-0">
-                  <p className="text-sm font-medium text-gray-900 truncate" title={file.name}>
+                  <p className="text-sm font-medium text-[var(--color-text)] truncate" title={file.name}>
                     {file.name}
                   </p>
-                  <p className="text-xs text-gray-500">{formatFileSize(file.size)}</p>
+                  <p className="text-xs text-[var(--color-text-muted)]">{formatFileSize(file.size)}</p>
                 </div>
                 {file.preview && (
                   <a
                     href={file.preview}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex-shrink-0 p-1 text-gray-400 hover:text-gray-600"
+                    className="flex-shrink-0 p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
                     aria-label={`Preview ${file.name}`}
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -218,7 +231,7 @@ export function FileUpload({
               <button
                 type="button"
                 onClick={() => removeFile(file.id)}
-                className="flex-shrink-0 p-1 text-gray-400 hover:text-red-600 transition-colors"
+                className="flex-shrink-0 p-1 text-[var(--color-text-muted)] hover:text-[var(--color-error)] transition-colors"
                 aria-label={`Remove ${file.name}`}
                 disabled={disabled}
               >
@@ -232,7 +245,7 @@ export function FileUpload({
       )}
 
       {files.length >= maxFiles && (
-        <p className="mt-2 text-xs text-gray-500 text-center">
+        <p className="mt-2 text-xs text-[var(--color-text-muted)] text-center">
           Maximum of {maxFiles} files reached.
         </p>
       )}
