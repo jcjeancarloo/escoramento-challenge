@@ -21,7 +21,9 @@ export interface RequestStats {
   CANCELLED: number;
 }
 
-const API_BASE_URL = process.env['NEXT_PUBLIC_API_URL'] ?? 'http://localhost:3001';
+// Use relative URLs for API calls - Next.js rewrites will proxy to the backend
+// This works for both client-side and server-side in development
+const API_BASE_URL = '';
 
 class ApiError extends Error {
   constructor(
@@ -55,18 +57,37 @@ async function handleResponse<T>(response: Response): Promise<T> {
 
 let accessToken: string | null = null;
 
-export function setAccessToken(token: string | null) {
-  accessToken = token;
-}
-
-export function getAccessToken(): string | null {
+function syncAccessTokenFromStorage(): string | null {
+  if (typeof window !== 'undefined') {
+    const stored = localStorage.getItem('accessToken');
+    if (stored !== accessToken) {
+      accessToken = stored;
+    }
+    return accessToken;
+  }
   return accessToken;
 }
 
+export function setAccessToken(token: string | null) {
+  accessToken = token;
+  if (typeof window !== 'undefined') {
+    if (token) {
+      localStorage.setItem('accessToken', token);
+    } else {
+      localStorage.removeItem('accessToken');
+    }
+  }
+}
+
+export function getAccessToken(): string | null {
+  return syncAccessTokenFromStorage();
+}
+
 async function fetchWithAuth<T>(url: string, options: RequestInit = {}): Promise<T> {
+  const token = syncAccessTokenFromStorage();
   const headers = new Headers(options.headers);
-  if (accessToken) {
-    headers.set('Authorization', `Bearer ${accessToken}`);
+  if (token) {
+    headers.set('Authorization', `Bearer ${token}`);
   }
   const response = await fetch(url, { ...options, headers, credentials: 'include' });
   return handleResponse<T>(response);
@@ -99,6 +120,9 @@ export const api = {
     });
     const data = await handleResponse<{ accessToken: string; expiresIn: number; tokenType: string }>(response);
     accessToken = data.accessToken;
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('accessToken', data.accessToken);
+    }
     return data;
   },
 
@@ -108,6 +132,9 @@ export const api = {
       credentials: 'include',
     });
     accessToken = null;
+    if (typeof window !== 'undefined') {
+      localStorage.removeItem('accessToken');
+    }
     return handleResponse<{ message: string }>(response);
   },
 
@@ -143,12 +170,13 @@ export const api = {
   async uploadAttachment(requestId: string, file: File): Promise<UploadAttachmentResponse[]> {
     const formData = new FormData();
     formData.append('file', file);
+    const token = syncAccessTokenFromStorage();
     const response = await fetch(`${API_BASE_URL}/api/admin/requests/${requestId}/attachments`, {
       method: 'POST',
       body: formData,
       credentials: 'include',
       headers: {
-        ...(accessToken ? { Authorization: `Bearer ${accessToken}` } : {}),
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
       },
     });
     return handleResponse<UploadAttachmentResponse[]>(response);

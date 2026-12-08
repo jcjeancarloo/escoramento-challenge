@@ -1,8 +1,7 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { api } from '@/lib/api';
+import { useState } from 'react';
+import { useSearchParams } from 'next/navigation';
 import { validateAdminLogin } from '@/lib/validation';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
@@ -10,7 +9,6 @@ import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/Skeleton';
 
 export default function LoginPage() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const redirect = searchParams.get('redirect') ?? '/admin/requests';
 
@@ -20,31 +18,6 @@ export default function LoginPage() {
   const [passwordError, setPasswordError] = useState('');
   const [generalError, setGeneralError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
-
-  // Check if already authenticated
-  useEffect(() => {
-    const checkAuth = async () => {
-      const token = localStorage.getItem('accessToken');
-      if (token) {
-        try {
-          await api.listRequests({ page: 1, limit: 1 });
-          setIsAuthenticated(true);
-          router.push(redirect);
-        } catch {
-          // Token invalid, stay on login
-        }
-      }
-    };
-    checkAuth();
-  }, [router, redirect]);
-
-  // Redirect if authenticated
-  useEffect(() => {
-    if (isAuthenticated) {
-      router.push(redirect);
-    }
-  }, [isAuthenticated, router, redirect]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,15 +36,35 @@ export default function LoginPage() {
     setIsLoading(true);
 
     try {
-      await api.adminLogin(email, password);
-      setIsAuthenticated(true);
-    } catch (error: unknown) {
-      const apiError = error as { message?: string; status?: number };
-      if (apiError.status === 401) {
-        setGeneralError('Invalid email or password');
-      } else {
-        setGeneralError(apiError.message || 'An error occurred. Please try again.');
+      const response = await fetch('/api/admin/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email, password }),
+        credentials: 'include',
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        if (response.status === 401) {
+          setGeneralError('Invalid email or password');
+        } else {
+          setGeneralError(data.message || 'An error occurred. Please try again.');
+        }
+        setIsLoading(false);
+        return;
       }
+
+      // Store accessToken in localStorage for API calls
+      if (data.accessToken) {
+        localStorage.setItem('accessToken', data.accessToken);
+      }
+
+      // Use full page navigation to ensure cookie is sent with request
+      window.location.href = redirect;
+    } catch (error: unknown) {
+      const apiError = error as { message?: string };
+      setGeneralError(apiError.message || 'An error occurred. Please try again.');
     } finally {
       setIsLoading(false);
     }
@@ -167,6 +160,7 @@ export default function LoginPage() {
                 </label>
                 <Input
                   id="email"
+                  name="email"
                   label=""
                   type="email"
                   value={email}
@@ -191,6 +185,7 @@ export default function LoginPage() {
                 </div>
                 <Input
                   id="password"
+                  name="password"
                   label=""
                   type="password"
                   value={password}
