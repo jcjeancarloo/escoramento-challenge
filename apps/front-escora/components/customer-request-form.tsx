@@ -234,7 +234,8 @@ export function CustomerRequestForm() {
                 </small>
               )}
               <span className="field-hint">
-                Mínimo de 20 caracteres. Atual: {description.length || 0}
+                  Mínimo de 20 caracteres. Atual: {description && description.length || 0}
+
               </span>
             </label>
             <div className="field">
