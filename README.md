@@ -9,55 +9,34 @@ Sistema de gerenciamento de solicitações de aluguel de equipamentos. Clientes 
 - `docs/architecture/`: design de sistema aprovado e registros de decisões arquiteturais.
 
 ## Pré-requisitos
-- **Docker** e **Docker Compose** (v2+)
-- **Node.js 22+** (para desenvolvimento local sem Docker)
-- **pnpm 9+** (para desenvolvimento local sem Docker)
+- **Node.js 22+**
+- **pnpm 9+**
+- **MongoDB 7+** (instalação local ou serviço externo acessível pelo host)
+- **MinIO** (opcional — para desenvolvimento usa-se mock storage em memória via `USE_MOCK_STORAGE=true`)
 
-Não é necessária instalação local de MongoDB, MinIO ou Node.js ao usar Docker.
+> **Nota**: Docker e Docker Compose **não são mais necessários** para desenvolvimento local. Os Dockerfiles e `docker-compose.yaml` de produção são preservados para CI/deploy.
 
-## Início Rápido (Docker)
+## Início Rápido (Desenvolvimento Local)
 
 ```bash
 # Clone e entre no repositório
 git clone <repository-url>
 cd escoramento-challenge
 
-# Inicie todos os serviços (MongoDB, MinIO, API, Web)
-docker compose up --build
-
-# Ou use o script npm
-pnpm docker:up
-```
-
-Os serviços estarão disponíveis em:
-- **Web (Frontend)**: http://localhost:3000
-- **API (Backend)**: http://localhost:3001
-- **MinIO Console**: http://localhost:9001 (usuário: minioadmin, senha: minioadmin)
-
-Para parar e remover volumes:
-```bash
-pnpm docker:down
-```
-
-## Desenvolvimento Local (sem Docker)
-
-### 1. Instale as dependências
-```bash
+# 1. Instale as dependências
 pnpm install
-```
 
-### 2. Inicie apenas a infraestrutura
-```bash
-docker compose up -d mongodb minio
-```
+# 2. Configure o ambiente (copie os arquivos de exemplo)
+cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
 
-### 3. Configure o ambiente
-Crie arquivos `.env` (veja Variáveis de Ambiente abaixo):
-- `apps/api/.env` — configuração da API
-- `apps/web/.env.local` — configuração da Web (opcional, padrões funcionam com Docker)
+# 3. Inicie o MongoDB (se não estiver rodando)
+# Opção A: Instalação local
+mongod
 
-### 4. Execute os servidores de desenvolvimento
-```bash
+# Opção B: Serviço externo (ajuste MONGODB_URI no apps/api/.env)
+
+# 4. Execute os servidores de desenvolvimento
 # Terminal 1: API (http://localhost:3001)
 pnpm --filter=api dev
 
@@ -65,24 +44,40 @@ pnpm --filter=api dev
 pnpm --filter=web dev
 ```
 
-### 5. Execute testes e verificações
+Os serviços estarão disponíveis em:
+- **Web (Frontend)**: http://localhost:3000
+- **API (Backend)**: http://localhost:3001
+- **Health check API**: http://localhost:3001/health
+
+> **MinIO não é necessário** para desenvolvimento. O armazenamento usa mock em memória (`USE_MOCK_STORAGE=true` por padrão). Para testar com MinIO real, instale localmente ou use serviço externo e defina `USE_MOCK_STORAGE=false` no `apps/api/.env`.
+
+### Parar os serviços
 ```bash
-# Verificação de tipos (todos os pacotes)
-pnpm typecheck
+# Ctrl+C em cada terminal, ou:
+pkill -f "tsx watch"
+pkill -f "next dev"
+```
 
-# Linting (todos os pacotes)
-pnpm lint
+## Produção (Docker)
 
-# Testes (todos os pacotes)
-pnpm test
+Os Dockerfiles e `docker-compose.yaml` originais são mantidos para CI/deploy:
 
-# Build (todos os pacotes)
-pnpm build
+```bash
+# Build e inicia todos os serviços (MongoDB, MinIO, API, Web)
+docker compose up --build
+
+# Ou use o script npm
+pnpm docker:up
+
+# Para parar e remover volumes
+pnpm docker:down
 ```
 
 ## Variáveis de Ambiente
 
 ### API (`apps/api/.env`)
+Copie de `apps/api/.env.example`:
+
 ```env
 # Servidor
 NODE_ENV=development
@@ -90,10 +85,13 @@ PORT=3001
 HOST=0.0.0.0
 
 # MongoDB
+# Instale MongoDB localmente ou use um serviço externo acessível pelo host
 MONGODB_URI=mongodb://localhost:27017
 MONGODB_DB=escoramento
 
 # S3 / MinIO
+# Para desenvolvimento, USE_MOCK_STORAGE=true usa armazenamento em memória (sem MinIO)
+# Para usar MinIO real, instale localmente ou use serviço externo e defina USE_MOCK_STORAGE=false
 S3_ENDPOINT=http://localhost:9000
 AWS_REGION=us-east-1
 AWS_ACCESS_KEY_ID=minioadmin
@@ -106,13 +104,15 @@ JWT_SECRET=dev-secret-change-in-production
 ADMIN_EMAIL=admin@escoramento.local
 ADMIN_PASSWORD_HASH=$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S  # bcrypt de "admin123"
 
-# Storage adapter (defina true para usar mock em memória em vez de S3)
-USE_MOCK_STORAGE=false
+# Storage adapter (defina true para usar mock em memória em vez de S3/MinIO)
+USE_MOCK_STORAGE=true
 ```
 
 ### Web (`apps/web/.env.local`)
+Copie de `apps/web/.env.example`:
+
 ```env
-# URL da API (padrão funciona com Docker Compose)
+# URL da API (padrão funciona com desenvolvimento local)
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
@@ -219,18 +219,27 @@ curl -X POST -b cookies.txt \
 
 ## Configuração do MongoDB
 
-**Usando Docker (recomendado):**
+**Instalação local (recomendado para desenvolvimento):**
 ```bash
-docker compose up -d mongodb
+# Ubuntu/Debian
+sudo apt-get install -y mongodb
+
+# macOS (Homebrew)
+brew tap mongodb/brew && brew install mongodb-community@7.0
+
+# Windows
+# Baixe o instalador MSI em https://www.mongodb.com/try/download/community
+```
+
+Execute o MongoDB:
+```bash
+mongod
 ```
 - Conexão: `mongodb://localhost:27017`
-- Banco de dados: `escoramento` (criado automaticamente)
-- Healthcheck incluído no compose
+- Banco de dados: `escoramento` (criado automaticamente na primeira execução)
 
-**Instalação local:**
-- Instale MongoDB 7+
-- Execute `mongod`
-- Defina `MONGODB_URI` no `.env`
+**Serviço externo:**
+Ajuste `MONGODB_URI` no `apps/api/.env` para apontar para o serviço externo.
 
 **Índices criados automaticamente na inicialização:**
 - Únicos: `requestId`, `consultationTokenHash`
@@ -238,16 +247,30 @@ docker compose up -d mongodb
 
 ## Configuração de Armazenamento S3 / Arquivos
 
-**Usando MinIO via Docker (recomendado):**
+**Mock Storage (padrão em desenvolvimento):**
+```env
+USE_MOCK_STORAGE=true
+```
+- Armazenamento em memória — dados perdidos ao reiniciar
+- Não requer MinIO ou S3
+- Ideal para desenvolvimento rápido
+
+**MinIO local (opcional):**
 ```bash
-docker compose up -d minio
+# Instalação local
+# Baixe o binário em https://min.io/download#/linux
+# Ou use o pacote do seu gerenciador de pacotes
+
+# Execute
+minio server /data --console-address ":9001"
 ```
 - S3 API: `http://localhost:9000`
 - Console: `http://localhost:9001` (minioadmin / minioadmin)
-- Bucket: `escoramento` (criado automaticamente)
+- Defina `USE_MOCK_STORAGE=false` no `apps/api/.env`
+- Bucket `escoramento` deve ser criado manualmente no console
 
-**Usando AWS S3 (produção):**
-Defina as variáveis de ambiente:
+**AWS S3 (produção):**
+Defina as variáveis de ambiente no `apps/api/.env`:
 ```env
 S3_ENDPOINT=https://s3.<region>.amazonaws.com
 AWS_REGION=<region>
@@ -255,13 +278,8 @@ AWS_ACCESS_KEY_ID=<key>
 AWS_SECRET_ACCESS_KEY=<secret>
 S3_BUCKET=<bucket-name>
 S3_FORCE_PATH_STYLE=false
+USE_MOCK_STORAGE=false
 ```
-
-**Mock storage (apenas testes):**
-```env
-USE_MOCK_STORAGE=true
-```
-Usa armazenamento em memória — dados perdidos ao reiniciar. Não usar para avaliação real.
 
 ## Regras de Validação de Arquivos
 - Máximo de **5 arquivos por solicitação**
