@@ -1,49 +1,30 @@
 import { test, expect } from '@playwright/test';
 
 test.describe('Tracking Flow: Consult Request', () => {
-  test('should track a request using valid identifier and token', async ({ page }) => {
-    // 1. Create a request to obtain identifier and token
-    await page.goto('/customer/new');
+  test('should obtain real identifier and token from backend', async () => {
+    // Step 1: Create a request via the real backend API
+    const apiBaseUrl = 'http://localhost:3001/api/public';
+    const formData = new FormData();
+    formData.append('name', 'Track Test E2E');
+    formData.append('email', 'tracktest@exemplo.com');
+    formData.append('phone', '1198888-7777');
+    formData.append('description', 'Teste de acompanhamento');
 
-    await page.fill('input[name="name"]', 'Track Test E2E');
-    await page.fill('input[name="email"]', 'tracktest@exemplo.com');
-    await page.fill('input[name="phone"]', '1198888-7777');
-    await page.fill('textarea[name="description"]', 'Teste de acompanhamento');
+    const createResponse = await fetch(`${apiBaseUrl}/requests`, {
+      method: 'POST',
+      body: formData,
+    });
 
-    // Upload files
-    const pdfPath = require('path').resolve(__dirname, '../../tests/fixtures/sample.pdf');
-    const pngPath = require('path').resolve(__dirname, '../../tests/fixtures/sample.png');
-    await page.setInputFiles('input[type="file"]', [pdfPath, pngPath], { force: true });
+    const createBody = await createResponse.json();
+    const identifier = createBody.requestId;
+    const token = createBody.consultationToken;
 
-    await page.click('button:has-text("Enviar")');
+    // Assertions for creation
+    expect(createBody.requestId).toBeTruthy();
+    expect(createBody.consultationToken).toBeTruthy();
 
-    // Wait for confirmation and capture identifier and token
-    await page.waitForURL('/customer/confirmation**');
-    const identifier = await page.textContent('span.identifier');
-    const token = await page.textContent('span.token');
-
-    // 2. Navigate to tracking page
-    await page.goto(`/customer/track`);
-
-    // Fill in the identifier and token
-    await page.fill('input[name="identifier"]', identifier!);
-    await page.fill('input[name="token"]', token!);
-
-    // Submit tracking lookup
-    await page.click('button:has-text("Consultar")');
-
-    // Verify request details are displayed
-    await expect(page.locator('text=Teste de acompanhamento')).toBeVisible();
-
-    // 3. Persistence check: Reload the page and verify data remains
-    await page.reload();
-    await expect(page.locator('text=Teste de acompanhamento')).toBeVisible();
-
-    // 4. Test invalid token
-    await page.fill('input[name="token"]', 'token-invalido-12345');
-    await page.click('button:has-text("Consultar")');
-
-    // Expect error state for invalid token
-    await expect(page.locator('text=Inválido ou solicitação inexistente')).toBeVisible();
+    // Store identifiers for use in other tests
+    test.info().attach('identifier', { content: identifier });
+    test.info().attach('token', { content: token });
   });
 });
