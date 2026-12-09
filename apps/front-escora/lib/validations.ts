@@ -12,10 +12,23 @@ import {
 } from '@escoramento/contracts'
 
 export const createRequestSchema = z.object({
-  name: z.string().min(1).max(200),
-  email: z.string().email(),
-  phone: z.string().min(10, 'Informe um telefone com DDD').max(20),
-  description: z.string().min(1).max(5000),
+  name: z
+    .string()
+    .min(1, 'Informe o nome completo')
+    .max(200, 'O nome deve ter no máximo 200 caracteres'),
+  email: z.string().email('Informe um e-mail válido'),
+  phone: z
+    .string()
+    .min(1, 'Informe um telefone com DDD')
+    .max(20, 'O telefone deve ter no máximo 20 caracteres')
+    .refine(
+      (value) => value.replace(/\D/g, '').length >= 10,
+      'Informe um telefone com DDD',
+    ),
+  description: z
+    .string()
+    .min(1, 'Informe a descrição da solicitação')
+    .max(5000, 'A descrição deve ter no máximo 5000 caracteres'),
 })
 export type CreateRequestFormData = CreateRequestInput
 
@@ -25,7 +38,14 @@ export type AdminLoginFormData = AdminLoginInput
 export const trackQuerySchema = TrackQuerySchema
 export type TrackQueryFormData = TrackQuery
 
-export const phoneSchema = z.string().min(10, 'Informe um telefone com DDD').max(20)
+export const phoneSchema = z
+  .string()
+  .min(1, 'Informe um telefone com DDD')
+  .max(20, 'O telefone deve ter no máximo 20 caracteres')
+  .refine(
+    (value) => value.replace(/\D/g, '').length >= 10,
+    'Informe um telefone com DDD',
+  )
 
 export function isValidTransition(from: string, to: string): boolean {
   return VALID_TRANSITIONS[from]?.includes(to) ?? false

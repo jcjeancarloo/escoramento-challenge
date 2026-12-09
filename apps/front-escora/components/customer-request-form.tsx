@@ -158,7 +158,7 @@ export function CustomerRequestForm() {
                 placeholder="Ex.: Ana Oliveira"
               />
               {errors.name && (
-                <small role="alert">
+                <small role="alert" style={{ display: "inline-flex", alignItems: "center", gap: "0 4px" }}>
                   <AlertCircle size={12} /> {errors.name.message}
                 </small>
               )}
@@ -175,7 +175,7 @@ export function CustomerRequestForm() {
                 placeholder="voce@empresa.com.br"
               />
               {errors.email && (
-                <small role="alert">
+                <small role="alert" style={{ display: "inline-flex", alignItems: "center", gap: "0 4px" }}>
                   <AlertCircle size={12} /> {errors.email.message}
                 </small>
               )}
@@ -201,7 +201,7 @@ export function CustomerRequestForm() {
                 placeholder="(11) 99999-9999"
               />
               {errors.phone && (
-                <small role="alert">
+                <small role="alert" style={{ display: "inline-flex", alignItems: "center", gap: "0 4px" }}>
                   <AlertCircle size={12} /> {errors.phone.message}
                 </small>
               )}
@@ -226,7 +226,7 @@ export function CustomerRequestForm() {
                 placeholder="Conte sobre a obra, o tipo de estrutura, o prazo e os equipamentos que procura..."
               />
               {errors.description && (
-                <small role="alert">
+                <small role="alert" style={{ display: "inline-flex", alignItems: "center", gap: "0 4px" }}>
                   <AlertCircle size={12} /> {errors.description.message}
                 </small>
               )}
