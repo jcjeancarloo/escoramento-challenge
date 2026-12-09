@@ -3,7 +3,7 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter=web dev --filter=api dev",
+    "dev": "pnpm --filter=web --filter=api dev",
     "build": "pnpm --filter=contracts build && pnpm --filter=api build && pnpm --filter=web build",
     "lint": "pnpm --filter=contracts lint && pnpm --filter=api lint && pnpm --filter=web lint",
     "typecheck": "pnpm --filter=contracts typecheck && pnpm --filter=api typecheck && pnpm --filter=web typecheck",
