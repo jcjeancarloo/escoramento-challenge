@@ -68,11 +68,11 @@ services:
       timeout: 5s
       retries: 5
 
-  web:
+  front-escora:
     build:
-      context: ./apps/web
+      context: ./apps/front-escora
       dockerfile: Dockerfile
-    container_name: escoramento-web
+    container_name: escoramento-front-escora
     ports:
       - "3000:3000"
     environment:
