@@ -70,6 +70,7 @@ export function CustomerRequestForm() {
   });
 
   const description = watch("description");
+  const phoneField = register("phone");
 
   const addFiles = useCallback(
     async (selected: File[]) => {
@@ -186,15 +187,17 @@ export function CustomerRequestForm() {
               </span>
               <input
                 type="tel"
-                {...register("phone")}
+                {...phoneField}
                 onChange={(e) => {
                   const formatted = formatPhone(e.target.value);
                   clearErrors("phone");
                   e.target.value = formatted;
+                  phoneField.onChange(e);
                 }}
                 onBlur={(e) => {
                   const formatted = formatPhone(e.target.value);
                   e.target.value = formatted;
+                  phoneField.onBlur?.(e);
                 }}
                 autoComplete="tel"
                 aria-invalid={!!errors.phone}
