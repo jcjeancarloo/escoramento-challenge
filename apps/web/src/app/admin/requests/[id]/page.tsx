@@ -11,14 +11,8 @@ import {
 } from '@/lib/validation';
 import { validateUpdateRequest, validateStatusChange } from '@/lib/validation';
 import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/validation';
-import { Button } from '@/components/ui/Button';
-import { Input } from '@/components/ui/Input';
-import { Select } from '@/components/ui/Select';
-import { Card, CardHeader, CardContent } from '@/components/ui/Card';
-import { Modal, ConfirmModal } from '@/components/ui/Modal';
-import { FileUpload } from '@/components/ui/FileUpload';
-import { Badge } from '@/components/ui/Badge';
-import { Skeleton, SkeletonCard } from '@/components/ui/Skeleton';
+import { Button, Input, SelectWrapper, Card, CardHeader, CardContent, Dialog, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogContent, DialogTrigger, FileUpload, Badge, Skeleton, SkeletonCard, Alert } from '@/components/ui';
+import { FileText, Image, Download, Trash2, ChevronLeft, ChevronRight, Loader2, Clock, AlertCircle, CheckCircle, XCircle, Info, Upload, Plus } from 'lucide-react';
 
 interface FileWithPreview extends File {
   preview?: string;
@@ -199,15 +193,11 @@ export default function RequestDetailPage() {
   const getFileIcon = (type: string) => {
     if (type === 'application/pdf') {
       return (
-        <svg className="w-8 h-8 text-[var(--color-error)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8l-6-6zm-2 16H8v-2h4v2zm0-4H8v-2h4v2zm0-4H8V8h4v2z" />
-        </svg>
+        <FileText className="w-8 h-8 text-[var(--color-error)]" aria-hidden="true" />
       );
     }
     return (
-      <svg className="w-8 h-8 text-[var(--color-primary)]" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-        <path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z" />
-      </svg>
+      <Image className="w-8 h-8 text-[var(--color-primary)]" aria-hidden="true" />
     );
   };
 
@@ -249,18 +239,14 @@ export default function RequestDetailPage() {
     return (
       <div className="text-center py-16">
         <div className="w-16 h-16 mx-auto mb-4 bg-[var(--color-error-bg)] rounded-full flex items-center justify-center">
-          <svg className="w-8 h-8 text-[var(--color-error)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-          </svg>
+          <AlertCircle className="w-8 h-8 text-[var(--color-error)]" aria-hidden="true" />
         </div>
         <h1 className="text-2xl font-bold text-[var(--color-text)]">{error ? 'Error Loading Request' : 'Request Not Found'}</h1>
         <p className="mt-2 text-[var(--color-text-muted)] max-w-md mx-auto">
           {error || 'The request you are looking for does not exist or has been removed.'}
         </p>
-        <Button variant="primary" className="mt-6" onClick={() => router.push('/admin/requests')}>
-          <svg className="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 19l-7-7m0 0l7-7m-7 7h18" />
-          </svg>
+        <Button variant="default" className="mt-6" onClick={() => router.push('/admin/requests')}>
+          <ChevronLeft className="w-4 h-4 mr-2" aria-hidden="true" />
           Back to Requests
         </Button>
       </div>
@@ -273,6 +259,20 @@ export default function RequestDetailPage() {
     label: getStatusLabel(status),
   }));
 
+  const statusColors: Record<RequestStatus, 'default' | 'secondary' | 'destructive' | 'outline' | 'success' | 'warning' | 'info' | 'primary'> = {
+    PENDING: 'warning',
+    UNDER_REVIEW: 'info',
+    APPROVED: 'success',
+    CANCELLED: 'destructive',
+  };
+
+  const statusIcons: Record<RequestStatus, React.ReactNode> = {
+    PENDING: <Clock className="w-4 h-4" aria-hidden="true" />,
+    UNDER_REVIEW: <Info className="w-4 h-4" aria-hidden="true" />,
+    APPROVED: <CheckCircle className="w-4 h-4" aria-hidden="true" />,
+    CANCELLED: <XCircle className="w-4 h-4" aria-hidden="true" />,
+  };
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -283,11 +283,16 @@ export default function RequestDetailPage() {
         </div>
         <div className="flex items-center gap-3">
           <Button variant="secondary" onClick={() => router.push('/admin/requests')}>
+            <ChevronLeft className="w-4 h-4 mr-2" aria-hidden="true" />
             Back to List
           </Button>
-          <Button onClick={openEditModal}>Edit Request</Button>
+          <Button onClick={openEditModal}>
+            <Upload className="w-4 h-4 mr-2" aria-hidden="true" />
+            Edit Request
+          </Button>
           {validTransitions.length > 0 && (
-            <Button variant="primary" onClick={openStatusModal}>
+            <Button variant="default" onClick={openStatusModal}>
+              <Loader2 className="w-4 h-4 mr-2" aria-hidden="true" />
               Change Status
             </Button>
           )}
@@ -299,8 +304,8 @@ export default function RequestDetailPage() {
         <CardContent className="py-4 px-6">
           <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div className="flex items-center gap-3">
-              <div className="p-3 rounded-xl" style={{ backgroundColor: `var(--color-${getStatusColor(request.status)}-bg)`, border: `1px solid var(--color-${getStatusColor(request.status)}-border)` }}>
-                <Badge variant={getStatusColor(request.status) as BadgeProps['variant']} dot className="text-sm px-3 py-1" data-testid="status-badge">
+              <div className="p-3 rounded-xl" style={{ backgroundColor: `var(--color-${statusColors[request.status]}-bg)`, border: `1px solid var(--color-${statusColors[request.status]}-border)` }}>
+                <Badge variant={statusColors[request.status]} dot className="text-sm px-3 py-1">
                   {getStatusLabel(request.status)}
                 </Badge>
               </div>
@@ -311,15 +316,11 @@ export default function RequestDetailPage() {
             </div>
             <div className="flex flex-wrap items-center gap-4 text-sm text-[var(--color-text-muted)]">
               <div className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
-                </svg>
+                <Clock className="w-4 h-4" aria-hidden="true" />
                 <span>Created: {new Date(request.createdAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
-                </svg>
+                <Clock className="w-4 h-4" aria-hidden="true" />
                 <span>Updated: {new Date(request.updatedAt).toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
               </div>
             </div>
@@ -332,7 +333,7 @@ export default function RequestDetailPage() {
         <Card>
           <CardHeader>
             <div className="flex items-center gap-2">
-              <div className="p-2 rounded-lg bg-[var(--color-primary-light)] text-[var(--color-primary)]">
+              <div className="p-2 rounded-lg bg-[var(--color-primary-bg)] text-[var(--color-primary)]">
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                 </svg>
@@ -419,9 +420,9 @@ export default function RequestDetailPage() {
         </CardHeader>
         <CardContent>
           {uploadError && (
-            <div className="mb-4 p-3 text-sm text-[var(--color-error)] bg-[var(--color-error-bg)] border border-[var(--color-error-border)] rounded-lg" role="alert">
+            <Alert variant="destructive" className="mb-4" title="Upload Error">
               {uploadError}
-            </div>
+            </Alert>
           )}
 
           {uploadFiles.length > 0 && (
@@ -435,7 +436,8 @@ export default function RequestDetailPage() {
                 ))}
               </ul>
               <div className="mt-3 flex justify-end">
-                <Button onClick={handleFileUpload} isLoading={isUploading}>
+                <Button onClick={handleFileUpload} loading={isUploading}>
+                  <Upload className="w-4 h-4 mr-2" aria-hidden="true" />
                   Upload {uploadFiles.length} File{uploadFiles.length > 1 ? 's' : ''}
                 </Button>
               </div>
@@ -485,9 +487,7 @@ export default function RequestDetailPage() {
                       aria-label={`Download ${attachment.originalName}`}
                       className="p-2"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                      </svg>
+                      <Download className="w-4 h-4" aria-hidden="true" />
                     </Button>
                     <Button
                       variant="secondary"
@@ -496,9 +496,7 @@ export default function RequestDetailPage() {
                       aria-label={`Delete ${attachment.originalName}`}
                       className="p-2 text-[var(--color-error)] hover:bg-[var(--color-error-bg)]"
                     >
-                      <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-                      </svg>
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
                     </Button>
                   </div>
                 </div>
@@ -524,16 +522,14 @@ export default function RequestDetailPage() {
                   .reverse()
                   .map((transition: { from: RequestStatus; to: RequestStatus; at: string; by: 'customer' | 'admin'; adminId?: string }, index: number) => {
                     const isLast = index === request.statusHistory.length - 1;
-                    const fromColor = getStatusColor(transition.from);
-                    const toColor = getStatusColor(transition.to);
+                    const fromColor = statusColors[transition.from];
+                    const toColor = statusColors[transition.to];
                     return (
                       <div key={index} className="relative">
                         {/* Timeline dot */}
                         <div className="absolute -left-12 w-8 h-8 rounded-full flex items-center justify-center border-2 border-[var(--color-surface)] z-10"
                           style={{ backgroundColor: `var(--color-${toColor})` }}>
-                          <svg className="w-4 h-4 text-white" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z" />
-                          </svg>
+                          {statusIcons[transition.to]}
                         </div>
                         {/* Connecting line for non-last items */}
                         {!isLast && (
@@ -550,13 +546,13 @@ export default function RequestDetailPage() {
                                 minute: '2-digit',
                               })}
                             </span>
-                            <Badge variant={fromColor as BadgeProps['variant']} className="flex-shrink-0">
+                            <Badge variant={fromColor} className="flex-shrink-0">
                               {getStatusLabel(transition.from)}
                             </Badge>
                             <svg className="w-4 h-4 text-[var(--color-text-muted)] flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 7l5 5m0 0l-5 5m5-5H6" />
                             </svg>
-                            <Badge variant={toColor as BadgeProps['variant']} className="flex-shrink-0">
+                            <Badge variant={toColor} className="flex-shrink-0">
                               {getStatusLabel(transition.to)}
                             </Badge>
                           </div>
@@ -585,128 +581,139 @@ export default function RequestDetailPage() {
       </Card>
 
       {/* Edit Modal */}
-      <Modal
-        isOpen={isEditModalOpen}
-        onClose={() => setIsEditModalOpen(false)}
-        title="Edit Request"
-        size="lg"
-      >
-        <form onSubmit={handleEditSubmit} className="space-y-4">
-          <Input
-            label="Name"
-            value={editData.name || ''}
-            onChange={(e) => {
-              setEditData((prev) => ({ ...prev, name: e.target.value }));
-              if (editErrors.name) setEditErrors((prev) => ({ ...prev, name: '' }));
-            }}
-            error={editErrors.name}
-            disabled={isEditLoading}
-          />
-          <Input
-            label="Email"
-            type="email"
-            value={editData.email || ''}
-            onChange={(e) => {
-              setEditData((prev) => ({ ...prev, email: e.target.value }));
-              if (editErrors.email) setEditErrors((prev) => ({ ...prev, email: '' }));
-            }}
-            error={editErrors.email}
-            disabled={isEditLoading}
-          />
-          <Input
-            label="Phone"
-            value={editData.phone || ''}
-            onChange={(e) => {
-              setEditData((prev) => ({ ...prev, phone: e.target.value }));
-              if (editErrors.phone) setEditErrors((prev) => ({ ...prev, phone: '' }));
-            }}
-            error={editErrors.phone}
-            disabled={isEditLoading}
-          />
-          <div className="w-full">
-            <label htmlFor="description" className="block text-sm font-medium text-[var(--color-text-muted)] mb-1">
-              Description
-            </label>
-            <textarea
-              id="description"
-              value={editData.description || ''}
+      <Dialog open={isEditModalOpen} onOpenChange={setIsEditModalOpen}>
+        <DialogContent size="lg">
+          <DialogHeader>
+            <DialogTitle>Edit Request</DialogTitle>
+          </DialogHeader>
+          <form onSubmit={handleEditSubmit} className="space-y-4">
+            <Input
+              label="Name"
+              value={editData.name || ''}
               onChange={(e) => {
-                setEditData((prev) => ({ ...prev, description: e.target.value }));
-                if (editErrors.description) setEditErrors((prev) => ({ ...prev, description: '' }));
+                setEditData((prev) => ({ ...prev, name: e.target.value }));
+                if (editErrors.name) setEditErrors((prev) => ({ ...prev, name: '' }));
               }}
-              className={`
-                w-full px-3 py-2 border rounded-lg
-                bg-[var(--color-surface)] text-[var(--color-text)] placeholder-[var(--color-text-muted)]
-                focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0
-                transition-colors duration-150
-                min-h-[120px] resize-y
-                ${editErrors.description
-                  ? 'border-[var(--color-error)] focus-visible:ring-[var(--color-error)] focus-visible:border-[var(--color-error)]'
-                  : 'border-[var(--color-border)] focus-visible:ring-[var(--color-primary)] focus-visible:border-[var(--color-primary)]'
-                }
-              `}
+              error={editErrors.name}
               disabled={isEditLoading}
-              rows={4}
             />
-            {editErrors.description && (
-              <p className="mt-1 text-sm text-[var(--color-error)]" role="alert">{editErrors.description}</p>
-            )}
-          </div>
-          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--color-border)]">
-            <Button type="button" variant="secondary" onClick={() => setIsEditModalOpen(false)} disabled={isEditLoading}>
-              Cancel
-            </Button>
-            <Button type="submit" isLoading={isEditLoading}>
-              Save Changes
-            </Button>
-          </div>
-        </form>
-      </Modal>
+            <Input
+              label="Email"
+              type="email"
+              value={editData.email || ''}
+              onChange={(e) => {
+                setEditData((prev) => ({ ...prev, email: e.target.value }));
+                if (editErrors.email) setEditErrors((prev) => ({ ...prev, email: '' }));
+              }}
+              error={editErrors.email}
+              disabled={isEditLoading}
+            />
+            <Input
+              label="Phone"
+              value={editData.phone || ''}
+              onChange={(e) => {
+                setEditData((prev) => ({ ...prev, phone: e.target.value }));
+                if (editErrors.phone) setEditErrors((prev) => ({ ...prev, phone: '' }));
+              }}
+              error={editErrors.phone}
+              disabled={isEditLoading}
+            />
+            <div className="w-full">
+              <label htmlFor="description" className="block text-sm font-medium text-[var(--color-text-muted)] mb-1">
+                Description
+              </label>
+              <textarea
+                id="description"
+                value={editData.description || ''}
+                onChange={(e) => {
+                  setEditData((prev) => ({ ...prev, description: e.target.value }));
+                  if (editErrors.description) setEditErrors((prev) => ({ ...prev, description: '' }));
+                }}
+                className={`
+                  w-full px-3 py-2 border rounded-xl
+                  bg-[var(--color-surface)] text-[var(--color-text)] placeholder-[var(--color-text-muted)]
+                  focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0
+                  transition-colors duration-150
+                  min-h-[120px] resize-y
+                  ${editErrors.description
+                    ? 'border-[var(--color-error)] focus-visible:ring-[var(--color-error)] focus-visible:border-[var(--color-error)]'
+                    : 'border-[var(--color-border)] focus-visible:ring-[var(--color-primary)] focus-visible:border-[var(--color-primary)]'
+                  }
+                `}
+                disabled={isEditLoading}
+                rows={4}
+              />
+              {editErrors.description && (
+                <p className="mt-1 text-sm text-[var(--color-error)]" role="alert">{editErrors.description}</p>
+              )}
+            </div>
+            <DialogFooter>
+              <Button type="button" variant="secondary" onClick={() => setIsEditModalOpen(false)} disabled={isEditLoading}>
+                Cancel
+              </Button>
+              <Button type="submit" loading={isEditLoading}>
+                Save Changes
+              </Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       {/* Status Change Modal */}
-      <Modal
-        isOpen={isStatusModalOpen}
-        onClose={() => {
+      <Dialog open={isStatusModalOpen} onOpenChange={(open) => {
+        if (!open) {
           setIsStatusModalOpen(false);
           setNewStatus('');
-        }}
-        title="Change Status"
-        description={request ? `Current status: ${getStatusLabel(request.status)}` : undefined}
-      >
-        <div className="space-y-4">
-          <Select
-            label="New Status"
-            value={newStatus}
-            onChange={(e) => setNewStatus(e.target.value as RequestStatus | '')}
-            options={statusOptions}
-            placeholder="Select new status"
-            disabled={isStatusLoading}
-          />
-          <div className="flex justify-end gap-3 pt-4 border-t border-[var(--color-border)]">
-            <Button variant="secondary" onClick={() => setIsStatusModalOpen(false)} disabled={isStatusLoading}>
-              Cancel
-            </Button>
-            <Button variant="primary" onClick={handleStatusConfirm} isLoading={isStatusLoading} disabled={!newStatus}>
-              Change Status
-            </Button>
+        } else {
+          setIsStatusModalOpen(true);
+        }
+      }}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>Change Status</DialogTitle>
+            <DialogDescription>Current status: {getStatusLabel(request.status)}</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <SelectWrapper
+              label="New Status"
+              value={newStatus}
+              onValueChange={(value) => setNewStatus(value as RequestStatus | '')}
+              options={statusOptions}
+              placeholder="Select new status"
+              disabled={isStatusLoading}
+            />
+            <DialogFooter>
+              <Button variant="secondary" onClick={() => setIsStatusModalOpen(false)} disabled={isStatusLoading}>
+                Cancel
+              </Button>
+              <Button variant="default" onClick={handleStatusConfirm} loading={isStatusLoading} disabled={!newStatus}>
+                Change Status
+              </Button>
+            </DialogFooter>
           </div>
-        </div>
-      </Modal>
+        </DialogContent>
+      </Dialog>
 
       {/* Delete Attachment Confirmation */}
-      <ConfirmModal
-        isOpen={!!deleteAttachmentId}
-        onClose={() => setDeleteAttachmentId(null)}
-        onConfirm={() => deleteAttachmentId && handleDeleteAttachment(deleteAttachmentId)}
-        title="Delete Attachment"
-        message="Are you sure you want to delete this attachment? This action cannot be undone."
-        confirmText="Delete"
-        variant="danger"
-        isLoading={isDeleteLoading}
-      />
+      <Dialog open={!!deleteAttachmentId} onOpenChange={() => setDeleteAttachmentId(null)}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <DialogTitle>Delete Attachment</DialogTitle>
+            <DialogDescription>Are you sure you want to delete this attachment? This action cannot be undone.</DialogDescription>
+          </DialogHeader>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setDeleteAttachmentId(null)} disabled={isDeleteLoading}>
+              Cancel
+            </Button>
+            <Button variant="destructive" onClick={() => deleteAttachmentId && handleDeleteAttachment(deleteAttachmentId)} loading={isDeleteLoading}>
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
 
-// Import BadgeProps for type
-import type { BadgeProps } from '@/components/ui/Badge';
+// Import for type checking
+import type { BadgeProps } from '@/components/ui/badge';

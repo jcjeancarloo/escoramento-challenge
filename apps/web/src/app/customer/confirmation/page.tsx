@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, Button, Alert, Skeleton } from '@/components/ui';
 import type { CreateRequestResponse } from '@escoramento/contracts';
+import { Copy, Check, Loader2, FileText, Clock, AlertCircle, Info } from 'lucide-react';
 
 export default function ConfirmationPage() {
   const router = useRouter();
@@ -73,9 +74,7 @@ export default function ConfirmationPage() {
       <Card className="w-full max-w-2xl">
         <CardHeader className="text-center">
           <div className="w-16 h-16 bg-[var(--color-success-bg)] rounded-full flex items-center justify-center mx-auto mb-4">
-            <svg className="w-8 h-8 text-[var(--color-success)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
-            </svg>
+            <Check className="w-8 h-8 text-[var(--color-success)]" aria-hidden="true" />
           </div>
           <h1 className="text-2xl font-bold text-[var(--color-text)]">Request Submitted Successfully</h1>
           <p className="text-[var(--color-text-muted)] mt-2">
@@ -104,15 +103,12 @@ export default function ConfirmationPage() {
                     onClick={() => copyToClipboard(data.consultationToken)}
                     disabled={tokenCopied}
                     aria-label={tokenCopied ? 'Copied to clipboard' : 'Copy token to clipboard'}
-                    testId="confirmation-copy-token-button"
                   >
                     {tokenCopied ? (
                       <span className="text-[var(--color-success)]">Copied!</span>
                     ) : (
                       <>
-                        <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
-                        </svg>
+                        <Copy className="w-4 h-4" aria-hidden="true" />
                         <span>Copy</span>
                       </>
                     )}
@@ -167,7 +163,7 @@ export default function ConfirmationPage() {
 
           <div className="flex flex-col sm:flex-row gap-3 pt-4">
             <Button
-              variant="primary"
+              variant="default"
               size="lg"
               className="flex-1"
               onClick={() => router.push('/customer/track')}
@@ -175,7 +171,7 @@ export default function ConfirmationPage() {
               Track My Request
             </Button>
             <Button
-              variant="secondary"
+              variant="outline"
               size="lg"
               className="flex-1"
               onClick={() => router.push('/customer/new')}

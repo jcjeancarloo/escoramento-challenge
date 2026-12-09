@@ -5,7 +5,6 @@ import { useRouter, usePathname } from 'next/navigation';
 import { api, getAccessToken } from '@/lib/api';
 import { Sidebar } from './Sidebar';
 import { Header } from './Header';
-import { ThemeProvider } from '@/components/providers/ThemeProvider';
 
 interface AdminLayoutProps {
   children: React.ReactNode;
@@ -52,7 +51,7 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
     await api.adminLogout();
     setIsAuthenticated(false);
     setUserEmail(null);
-    router.push('/admin/login');
+    router.push('/admin-login');
     router.refresh();
   };
 
@@ -67,73 +66,39 @@ export default function AdminLayout({ children }: AdminLayoutProps) {
   // Don't render anything while checking auth
   if (isLoading) {
     return (
-      <html lang="pt-BR">
-        <body className="min-h-screen bg-[var(--color-bg)]">
-          <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
-            <div
-              className="animate-spin rounded-full h-8 w-8 border-3 border-[var(--color-primary)] border-t-transparent"
-              aria-label="Carregando"
-            />
-          </div>
-        </body>
-      </html>
+      <div className="min-h-screen bg-[var(--color-bg)] flex items-center justify-center">
+        <div
+          className="animate-spin rounded-full h-8 w-8 border-3 border-[var(--color-primary)] border-t-transparent"
+          aria-label="Carregando"
+        />
+      </div>
     );
   }
 
   // Redirect to login if not authenticated and not on login page
-  if (!isAuthenticated && pathname !== '/admin/login') {
+  if (!isAuthenticated && pathname !== '/admin-login') {
     return null; // Middleware will handle redirect
   }
 
-  // Redirect to requests if authenticated and on login page
-  if (isAuthenticated && pathname === '/admin/login') {
-    return null; // Will be redirected by useEffect in login page
-  }
-
   return (
-    <html lang="pt-BR">
-      <head>
-        {/* Theme initialization script to prevent flash */}
-        <script
-          dangerouslySetInnerHTML={{
-            __html: `
-              (function() {
-                try {
-                  var theme = localStorage.getItem('theme');
-                  var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var isDark = theme ? theme === 'dark' : systemDark;
-                  document.documentElement.classList.toggle('dark', isDark);
-                } catch (e) {}
-              })();
-            `,
-          }}
+    <div className="app-layout">
+      <Sidebar
+        isOpen={sidebarOpen}
+        onClose={closeSidebar}
+        collapsed={sidebarCollapsed}
+        onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
+      />
+      <div className={`app-main ${sidebarCollapsed ? 'expanded' : ''}`}>
+        <Header
+          userEmail={userEmail}
+          onLogout={handleLogout}
+          onToggleSidebar={toggleSidebar}
+          sidebarOpen={sidebarOpen}
         />
-      </head>
-      <body className="min-h-screen bg-[var(--color-bg)]">
-        <ThemeProvider>
-          {isAuthenticated && (
-            <div className="app-layout">
-              <Sidebar
-                isOpen={sidebarOpen}
-                onClose={closeSidebar}
-                collapsed={sidebarCollapsed}
-                onToggleCollapse={() => setSidebarCollapsed((prev) => !prev)}
-              />
-              <div className={`app-main ${sidebarCollapsed ? 'expanded' : ''}`}>
-                <Header
-                  userEmail={userEmail}
-                  onLogout={handleLogout}
-                  onToggleSidebar={toggleSidebar}
-                  sidebarOpen={sidebarOpen}
-                />
-                <main className="app-content" role="main">
-                  {children}
-                </main>
-              </div>
-            </div>
-          )}
-        </ThemeProvider>
-      </body>
-    </html>
+        <main className="app-content" role="main">
+          {children}
+        </main>
+      </div>
+    </div>
   );
 }

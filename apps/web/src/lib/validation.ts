@@ -41,6 +41,9 @@ export type {
   Attachment,
 };
 
+// Types from api.ts
+export type { RequestStats } from './api';
+
 // Re-export contracts validation schemas
 export const createRequestSchema = CreateRequestSchema;
 export const trackQuerySchema = TrackQuerySchema;

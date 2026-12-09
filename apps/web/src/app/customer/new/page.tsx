@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, FormEvent, ChangeEvent, useEffect } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   CreateRequestSchema,
@@ -164,7 +165,7 @@ export default function NewRequestPage() {
           </div>
 
           {submitError && (
-            <Alert variant="error" className="mb-6" title="Error">
+            <Alert variant="destructive" className="mb-6" title="Error">
               {submitError}
             </Alert>
           )}
@@ -182,7 +183,6 @@ export default function NewRequestPage() {
                 required
                 autoComplete="name"
                 disabled={isSubmitting}
-                testId="customer-name-input"
               />
 
               <Input
@@ -196,7 +196,6 @@ export default function NewRequestPage() {
                 required
                 autoComplete="email"
                 disabled={isSubmitting}
-                testId="customer-email-input"
               />
 
               <Input
@@ -210,7 +209,6 @@ export default function NewRequestPage() {
                 required
                 autoComplete="tel"
                 disabled={isSubmitting}
-                testId="customer-phone-input"
               />
 
               <Textarea
@@ -223,7 +221,6 @@ export default function NewRequestPage() {
                 required
                 rows={4}
                 disabled={isSubmitting}
-                testId="customer-description-input"
               />
 
               <div>
@@ -234,10 +231,9 @@ export default function NewRequestPage() {
                   files={files}
                   onFilesChange={handleFilesChange}
                   disabled={isSubmitting}
-                  testId="customer-file-upload"
                 />
                 {errors.files && (
-                  <Alert variant="error" className="mt-2" title="File Errors">
+                  <Alert variant="destructive" className="mt-2" title="File Errors">
                     <ul className="list-disc list-inside space-y-1 text-sm">
                       {Array.isArray(errors.files)
                         ? errors.files.map((err, i) => <li key={i}>{err}</li>)
@@ -250,12 +246,11 @@ export default function NewRequestPage() {
               <div className="pt-4">
                 <Button
                   type="submit"
-                  variant="primary"
+                  variant="default"
                   size="lg"
                   className="w-full"
-                  isLoading={isSubmitting}
+                  loading={isSubmitting}
                   disabled={isSubmitting}
-                  testId="customer-submit-button"
                 >
                   {isSubmitting ? 'Submitting...' : 'Submit Request'}
                 </Button>
@@ -264,9 +259,9 @@ export default function NewRequestPage() {
           </form>
 
           <p className="mt-6 text-center text-sm text-[var(--color-text-muted)]">
-            <a href="/" className="text-[var(--color-primary)] hover:underline">
+            <Link href="/" className="text-[var(--color-primary)] hover:underline">
               ← Back to home
-            </a>
+            </Link>
           </p>
         </CardContent>
       </Card>

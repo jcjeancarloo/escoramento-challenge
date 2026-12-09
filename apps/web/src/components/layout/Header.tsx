@@ -1,10 +1,10 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
-import Link from 'next/link';
-import { Avatar } from '@/components/ui/Avatar';
-import { Tooltip } from '@/components/ui/Tooltip';
 import { useTheme } from '@/components/providers/ThemeProvider';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator } from '@/components/ui/dropdown-menu';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
+import { LogOut, Sun, Moon } from 'lucide-react';
 
 interface HeaderProps {
   userEmail?: string | null;
@@ -15,23 +15,6 @@ interface HeaderProps {
 
 export function Header({ userEmail, onLogout, onToggleSidebar, sidebarOpen }: HeaderProps) {
   const { theme, toggleTheme } = useTheme();
-  const [userMenuOpen, setUserMenuOpen] = useState(false);
-  const userMenuRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const handleClickOutside = (event: MouseEvent) => {
-      if (userMenuRef.current && !userMenuRef.current.contains(event.target as Node)) {
-        setUserMenuOpen(false);
-      }
-    };
-    document.addEventListener('mousedown', handleClickOutside);
-    return () => document.removeEventListener('mousedown', handleClickOutside);
-  }, []);
-
-  const handleLogout = async () => {
-    await onLogout();
-    setUserMenuOpen(false);
-  };
 
   return (
     <header className="app-header" role="banner">
@@ -54,7 +37,7 @@ export function Header({ userEmail, onLogout, onToggleSidebar, sidebarOpen }: He
         </button>
 
         {/* Brand - visible on mobile */}
-        <Link
+        <a
           href="/admin/requests"
           className="hidden lg:flex items-center gap-2 text-lg font-bold text-[var(--color-primary)]"
           aria-label="Escoramento Admin - Dashboard"
@@ -65,65 +48,62 @@ export function Header({ userEmail, onLogout, onToggleSidebar, sidebarOpen }: He
             </svg>
           </div>
           <span>Escoramento Admin</span>
-        </Link>
+        </a>
       </div>
 
       <div className="flex items-center gap-3">
         {/* Theme toggle */}
-        <Tooltip content={theme === 'dark' ? 'Modo claro' : 'Modo escuro'} position="bottom">
-          <button
-            onClick={toggleTheme}
-            className="p-2 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
-            aria-label={theme === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
-            aria-pressed={theme === 'dark'}
-          >
-            {theme === 'dark' ? (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
-              </svg>
-            ) : (
-              <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
-              </svg>
-            )}
-          </button>
+        <Tooltip>
+          <TooltipTrigger asChild>
+            <button
+              onClick={toggleTheme}
+              className="p-2 rounded-lg text-[var(--color-text-muted)] hover:text-[var(--color-text)] hover:bg-[var(--color-surface-hover)] transition-colors"
+              aria-label={theme === 'dark' ? 'Alternar para modo claro' : 'Alternar para modo escuro'}
+              aria-pressed={theme === 'dark'}
+            >
+              {theme === 'dark' ? (
+                <Sun className="w-5 h-5" aria-hidden="true" />
+              ) : (
+                <Moon className="w-5 h-5" aria-hidden="true" />
+              )}
+            </button>
+          </TooltipTrigger>
+          <TooltipContent side="bottom">
+            {theme === 'dark' ? 'Modo claro' : 'Modo escuro'}
+          </TooltipContent>
         </Tooltip>
 
-        {/* User menu */}
-        <div className="relative" ref={userMenuRef}>
-          <button
-            onClick={() => setUserMenuOpen(!userMenuOpen)}
-            className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
-            aria-label="Menu do usuário"
-            aria-expanded={userMenuOpen}
-            aria-haspopup="true"
-          >
-            <Avatar name={userEmail || 'Admin'} size="md" />
-            {!userMenuOpen && (
-              <svg className="w-4 h-4 text-[var(--color-text-muted)]" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-              </svg>
-            )}
-          </button>
-
-          {userMenuOpen && (
-            <div className="absolute right-0 mt-2 w-48 bg-[var(--color-surface)] border border-[var(--color-border)] rounded-xl shadow-lg py-1 z-50 animate-in fade-in-0 zoom-in-95 duration-150">
-              <div className="px-4 py-3 border-b border-[var(--color-border)]">
+        {/* User menu using DropdownMenu */}
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button
+              className="flex items-center gap-2 p-1.5 rounded-lg hover:bg-[var(--color-surface-hover)] transition-colors"
+              aria-label="Menu do usuário"
+            >
+              <Avatar className="h-8 w-8">
+                <AvatarFallback>
+                  {userEmail ? userEmail.charAt(0).toUpperCase() : 'A'}
+                </AvatarFallback>
+              </Avatar>
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end" className="w-56">
+            <DropdownMenuLabel className="font-normal">
+              <div className="flex flex-col space-y-1">
                 <p className="text-sm font-medium text-[var(--color-text)] truncate">{userEmail || 'Admin'}</p>
-                <p className="text-xs text-[var(--color-text-muted)] truncate mt-0.5">Administrador</p>
+                <p className="text-xs text-[var(--color-text-muted)] truncate">Administrador</p>
               </div>
-              <button
-                onClick={handleLogout}
-                className="w-full flex items-center gap-3 px-4 py-2.5 text-sm text-[var(--color-text-muted)] hover:text-[var(--color-error)] hover:bg-[var(--color-error-bg)] transition-colors"
-              >
-                <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
-                </svg>
-                Sair
-              </button>
-            </div>
-          )}
-        </div>
+            </DropdownMenuLabel>
+            <DropdownMenuSeparator />
+            <DropdownMenuItem
+              onClick={onLogout}
+              className="text-[var(--color-error)] focus:text-[var(--color-error)]"
+            >
+              <LogOut className="w-4 h-4 mr-2" aria-hidden="true" />
+              Sair
+            </DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
     </header>
   );

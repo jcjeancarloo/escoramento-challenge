@@ -3,7 +3,7 @@
 import { useState, useEffect } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Tooltip } from '@/components/ui/Tooltip';
+import { Tooltip, TooltipTrigger, TooltipContent } from '@/components/ui/tooltip';
 
 interface NavItem {
   label: string;
@@ -191,8 +191,9 @@ function SidebarContent({
 
           if (collapsed) {
             return (
-              <Tooltip key={item.href} content={item.label} position="right" delay={200}>
-                {linkContent}
+              <Tooltip key={item.href}>
+                <TooltipTrigger asChild>{linkContent}</TooltipTrigger>
+                <TooltipContent side="right">{item.label}</TooltipContent>
               </Tooltip>
             );
           }
