@@ -23,8 +23,8 @@ export default function RootLayout({
                 try {
                   var theme = localStorage.getItem('theme');
                   var systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-                  var isDark = theme ? theme === 'dark' : systemDark;
-                  document.documentElement.classList.toggle('dark', isDark);
+                  var isLight = theme ? theme === 'light' : !systemDark;
+                  document.documentElement.classList.toggle('light', isLight);
                 } catch (e) {}
               })();
             `,

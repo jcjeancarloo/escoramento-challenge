@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const ADMIN_PATHS = ['/admin/requests'];
+const ADMIN_PATHS = ['/admin/requests', '/admin/overview'];
 const PUBLIC_PATHS = ['/admin-login'];
 
 export function middleware(request: NextRequest) {
