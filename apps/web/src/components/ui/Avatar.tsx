@@ -55,7 +55,7 @@ const sizeClasses = {
 
 export const Avatar = forwardRef<HTMLDivElement, AvatarProps>(
   ({ className = '', src, alt, name, size = 'md', shape = 'circle', ...props }, ref) => {
-    const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-lg';
+    const shapeClass = shape === 'circle' ? 'rounded-full' : 'rounded-xl';
     const sizeClass = sizeClasses[size];
     const bgColor = useMemo(() => getColorFromName(name), [name]);
     const initials = useMemo(() => (name ? getInitials(name) : '?'), [name]);
@@ -101,7 +101,7 @@ export function AvatarGroup({ className = '', max = 5, size = 'md', children, ..
   const remainingCount = childrenArray.length - max;
 
   return (
-    <div className={`flex -space-x-2 ${className}`} {...props} aria-label={`${childrenArray.length} users`}>
+    <div className={`flex -space-x-2 ${className}`} {...props} aria-label={`${childrenArray.length} usuários`}>
       {visibleChildren.map((child, index) => {
         if (!isValidElement(child)) return <React.Fragment key={index}>{child}</React.Fragment>;
         return (
@@ -117,7 +117,7 @@ export function AvatarGroup({ className = '', max = 5, size = 'md', children, ..
             ${getShapeClass()} ${sizeClasses[size]}
             bg-[var(--color-surface-hover)] text-[var(--color-text-muted)] font-medium
           `}
-          aria-label={`${remainingCount} more users`}
+          aria-label={`${remainingCount} mais usuários`}
         >
           +{remainingCount}
         </div>

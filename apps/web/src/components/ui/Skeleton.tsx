@@ -21,7 +21,7 @@ export const Skeleton = forwardRef<HTMLDivElement, SkeletonProps>(
     const variantStyles = {
       text: 'h-4 rounded',
       circular: 'rounded-full',
-      rectangular: 'rounded-lg',
+      rectangular: 'rounded-xl',
     };
 
     const sizeStyles = `
@@ -54,7 +54,7 @@ export function SkeletonText({ lines = 3, className = '', ...props }: Omit<Skele
 
 export function SkeletonCard({ className = '', ...props }: Omit<SkeletonProps, 'variant'>) {
   return (
-    <div className={`bg-[var(--color-surface)] rounded-xl shadow-sm border border-[var(--color-border)] overflow-hidden ${className}`} {...props}>
+    <div className={`bg-[var(--color-surface)] rounded-2xl shadow-sm border border-[var(--color-border)] overflow-hidden ${className}`} {...props}>
       <Skeleton variant="rectangular" height="200" className="w-full" />
       <div className="p-6 space-y-4">
         <SkeletonText lines={1} width="30%" />

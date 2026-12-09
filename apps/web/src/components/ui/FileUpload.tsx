@@ -127,8 +127,8 @@ export function FileUpload({
     <div className="w-full">
       <div
         className={`
-          border-2 border-dashed rounded-lg p-6 text-center transition-colors duration-150
-          ${isDragActive ? 'border-[var(--color-primary)] bg-[var(--color-primary-light)]' : 'border-[var(--color-border)]'}
+          border-2 border-dashed rounded-xl p-6 text-center transition-all duration-150
+          ${isDragActive ? 'border-[var(--color-primary)] bg-[var(--color-primary-bg)]' : 'border-[var(--color-border)]'}
           ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-[var(--color-primary)]'}
         `}
         onDrop={onDrop}
@@ -142,7 +142,7 @@ export function FileUpload({
             fileInputRef.current?.click();
           }
         }}
-        aria-label="File upload area"
+        aria-label="Área de upload de arquivos"
       >
         <input
           ref={fileInputRef}
@@ -152,7 +152,7 @@ export function FileUpload({
           onChange={onFileInputChange}
           disabled={disabled || files.length >= maxFiles}
           className="sr-only"
-          aria-label="Select files"
+          aria-label="Selecionar arquivos"
           data-testid={testId}
         />
 
@@ -181,10 +181,10 @@ export function FileUpload({
 
           <div>
             <p className="text-sm font-medium text-[var(--color-text)]">
-              {isDragActive ? 'Drop files here...' : 'Drag & drop files here, or click to select'}
+              {isDragActive ? 'Solte os arquivos aqui...' : 'Arraste e solte arquivos aqui, ou clique para selecionar'}
             </p>
             <p className="text-xs text-[var(--color-text-muted)] mt-1">
-              {acceptedTypes.map((t) => t.split('/')[1]?.toUpperCase() ?? t).join(', ')} · Max {maxFileSize / (1024 * 1024)}MB each · Up to {maxFiles} files
+              {acceptedTypes.map((t) => t.split('/')[1]?.toUpperCase() ?? t).join(', ')} · Máx {maxFileSize / (1024 * 1024)}MB cada · Até {maxFiles} arquivos
             </p>
           </div>
         </div>
@@ -201,11 +201,11 @@ export function FileUpload({
       )}
 
       {files.length > 0 && (
-        <div className="mt-4 space-y-2" role="list" aria-label="Selected files">
+        <div className="mt-4 space-y-2" role="list" aria-label="Arquivos selecionados">
           {files.map((file) => (
             <div
               key={file.id}
-              className="flex items-center justify-between p-3 bg-[var(--color-surface-hover)] rounded-lg border border-[var(--color-border)]"
+              className="flex items-center justify-between p-3 bg-[var(--color-surface-hover)] rounded-xl border border-[var(--color-border)]"
               role="listitem"
             >
               <div className="flex items-center gap-3 min-w-0 flex-1">
@@ -222,7 +222,7 @@ export function FileUpload({
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex-shrink-0 p-1 text-[var(--color-text-muted)] hover:text-[var(--color-text)] transition-colors"
-                    aria-label={`Preview ${file.name}`}
+                    aria-label={`Visualizar ${file.name}`}
                   >
                     <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
                       <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
@@ -234,8 +234,8 @@ export function FileUpload({
               <button
                 type="button"
                 onClick={() => removeFile(file.id)}
-                className="flex-shrink-0 p-1 text-[var(--color-text-muted)] hover:text-[var(--color-error)] transition-colors"
-                aria-label={`Remove ${file.name}`}
+                className="flex-shrink-0 p-1.5 text-[var(--color-text-muted)] hover:text-[var(--color-error)] hover:bg-[var(--color-error-bg)] rounded-lg transition-colors"
+                aria-label={`Remover ${file.name}`}
                 disabled={disabled}
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
@@ -249,7 +249,7 @@ export function FileUpload({
 
       {files.length >= maxFiles && (
         <p className="mt-2 text-xs text-[var(--color-text-muted)] text-center">
-          Maximum of {maxFiles} files reached.
+          Máximo de {maxFiles} arquivos atingido.
         </p>
       )}
     </div>

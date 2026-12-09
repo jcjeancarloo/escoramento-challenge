@@ -2,13 +2,14 @@
 
 import { TableHTMLAttributes, forwardRef, TdHTMLAttributes, ThHTMLAttributes, HTMLAttributes } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface TableProps extends TableHTMLAttributes<HTMLTableElement> {}
+interface TableProps extends TableHTMLAttributes<HTMLTableElement> {
+  _variant?: 'default' | 'striped';
+}
 
 export const Table = forwardRef<HTMLTableElement, TableProps>(
   ({ className = '', children, ...props }, ref) => {
     return (
-      <div className="overflow-x-auto">
+      <div className="overflow-x-auto rounded-xl border border-[var(--color-border)]">
         <table ref={ref} className={`w-full text-sm ${className}`} {...props}>
           {children}
         </table>
@@ -19,13 +20,12 @@ export const Table = forwardRef<HTMLTableElement, TableProps>(
 
 Table.displayName = 'Table';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface TheadProps extends HTMLAttributes<HTMLTableSectionElement> {}
+type TheadProps = HTMLAttributes<HTMLTableSectionElement>;
 
 export const Thead = forwardRef<HTMLTableSectionElement, TheadProps>(
   ({ className = '', children, ...props }, ref) => {
     return (
-      <thead ref={ref} className={`bg-gray-50 border-b border-gray-200 ${className}`} {...props}>
+      <thead ref={ref} className={`bg-[var(--color-surface-hover)] border-b border-[var(--color-border)] ${className}`} {...props}>
         {children}
       </thead>
     );
@@ -34,13 +34,12 @@ export const Thead = forwardRef<HTMLTableSectionElement, TheadProps>(
 
 Thead.displayName = 'Thead';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface TbodyProps extends HTMLAttributes<HTMLTableSectionElement> {}
+type TbodyProps = HTMLAttributes<HTMLTableSectionElement>;
 
 export const Tbody = forwardRef<HTMLTableSectionElement, TbodyProps>(
   ({ className = '', children, ...props }, ref) => {
     return (
-      <tbody ref={ref} className={`divide-y divide-gray-200 ${className}`} {...props}>
+      <tbody ref={ref} className={`divide-y divide-[var(--color-border)] ${className}`} {...props}>
         {children}
       </tbody>
     );
@@ -49,13 +48,12 @@ export const Tbody = forwardRef<HTMLTableSectionElement, TbodyProps>(
 
 Tbody.displayName = 'Tbody';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface TrProps extends HTMLAttributes<HTMLTableRowElement> {}
+type TrProps = HTMLAttributes<HTMLTableRowElement>;
 
 export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
   ({ className = '', children, ...props }, ref) => {
     return (
-      <tr ref={ref} className={`hover:bg-gray-50 ${className}`} {...props}>
+      <tr ref={ref} className={`hover:bg-[var(--color-surface-hover)] transition-colors ${className}`} {...props}>
         {children}
       </tr>
     );
@@ -64,8 +62,7 @@ export const Tr = forwardRef<HTMLTableRowElement, TrProps>(
 
 Tr.displayName = 'Tr';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface ThProps extends ThHTMLAttributes<HTMLTableCellElement> {}
+type ThProps = ThHTMLAttributes<HTMLTableCellElement>;
 
 export const Th = forwardRef<HTMLTableCellElement, ThProps>(
   ({ className = '', children, ...props }, ref) => {
@@ -73,7 +70,7 @@ export const Th = forwardRef<HTMLTableCellElement, ThProps>(
       <th
         ref={ref}
         scope="col"
-        className={`px-4 py-3 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider ${className}`}
+        className={`px-4 py-3 text-left text-xs font-semibold text-[var(--color-text-muted)] uppercase tracking-wider ${className}`}
         {...props}
       >
         {children}
@@ -84,13 +81,12 @@ export const Th = forwardRef<HTMLTableCellElement, ThProps>(
 
 Th.displayName = 'Th';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface TdProps extends TdHTMLAttributes<HTMLTableCellElement> {}
+type TdProps = TdHTMLAttributes<HTMLTableCellElement>;
 
 export const Td = forwardRef<HTMLTableCellElement, TdProps>(
   ({ className = '', children, ...props }, ref) => {
     return (
-      <td ref={ref} className={`px-4 py-3 text-gray-900 ${className}`} {...props}>
+      <td ref={ref} className={`px-4 py-3 text-[var(--color-text)] ${className}`} {...props}>
         {children}
       </td>
     );
