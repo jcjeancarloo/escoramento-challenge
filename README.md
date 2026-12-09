@@ -1,62 +1,62 @@
-# Escoramento.com — Full Stack Technical Challenge
+# Escoramento.com — Desafio Técnico Full Stack
 
-Equipment rental request management system. Customers submit requests with documents; internal operators review, update, and track requests.
+Sistema de gerenciamento de solicitações de aluguel de equipamentos. Clientes enviam solicitações com documentos; operadores internos revisam, atualizam e acompanham as solicitações.
 
-## Project documents
-- `docs/source/Teste_Tecnico_Escoramento.pdf`: original challenge supplied for this exercise.
-- `docs/PROJECT_SCOPE.md`: structured requirements extracted from the challenge.
-- `docs/EXECUTION_BRIEF.md`: execution approach and decision gates.
-- `docs/architecture/`: approved system design and architecture decision records.
+## Documentos do projeto
+- `docs/source/Teste_Tecnico_Escoramento.pdf`: desafio original fornecido para este exercício.
+- `docs/PROJECT_SCOPE.md`: requisitos estruturados extraídos do desafio.
+- `docs/EXECUTION_BRIEF.md`: abordagem de execução e portas de decisão.
+- `docs/architecture/`: design de sistema aprovado e registros de decisões arquiteturais.
 
-## Prerequisites
-- **Docker** and **Docker Compose** (v2+)
-- **Node.js 22+** (for local development without Docker)
-- **pnpm 9+** (for local development without Docker)
+## Pré-requisitos
+- **Docker** e **Docker Compose** (v2+)
+- **Node.js 22+** (para desenvolvimento local sem Docker)
+- **pnpm 9+** (para desenvolvimento local sem Docker)
 
-No local MongoDB, MinIO, or Node.js installation required when using Docker.
+Não é necessária instalação local de MongoDB, MinIO ou Node.js ao usar Docker.
 
-## Quick Start (Docker)
+## Início Rápido (Docker)
 
 ```bash
-# Clone and enter the repository
+# Clone e entre no repositório
 git clone <repository-url>
 cd escoramento-challenge
 
-# Start all services (MongoDB, MinIO, API, Web)
+# Inicie todos os serviços (MongoDB, MinIO, API, Web)
 docker compose up --build
 
-# Or use the npm script
+# Ou use o script npm
 pnpm docker:up
 ```
 
-Services will be available at:
+Os serviços estarão disponíveis em:
 - **Web (Frontend)**: http://localhost:3000
 - **API (Backend)**: http://localhost:3001
-- **MinIO Console**: http://localhost:9001 (user: minioadmin, pass: minioadmin)
+- **MinIO Console**: http://localhost:9001 (usuário: minioadmin, senha: minioadmin)
 
-To stop and remove volumes:
+Para parar e remover volumes:
 ```bash
 pnpm docker:down
 ```
 
-## Local Development (without Docker)
+## Desenvolvimento Local (sem Docker)
 
-### 1. Install dependencies
+### 1. Instale as dependências
 ```bash
 pnpm install
 ```
 
-### 2. Start infrastructure only
+### 2. Inicie apenas a infraestrutura
 ```bash
 docker compose up -d mongodb minio
 ```
 
-### 3. Configure environment
-Create `.env` files (see Environment Variables below):
-- `apps/api/.env` — API configuration
-- `apps/web/.env.local` — Web configuration (optional, defaults work with Docker)
+### 3. Configure o ambiente
+Crie arquivos `.env` (veja Variáveis de Ambiente abaixo):
+- `apps/api/.env` — configuração da API
+- `apps/web/.env.local` — configuração da Web (opcional, padrões funcionam com Docker)
 
-### 4. Run development servers
+### 4. Execute os servidores de desenvolvimento
 ```bash
 # Terminal 1: API (http://localhost:3001)
 pnpm --filter=api dev
@@ -65,26 +65,26 @@ pnpm --filter=api dev
 pnpm --filter=web dev
 ```
 
-### 5. Run tests and checks
+### 5. Execute testes e verificações
 ```bash
-# Type checking (all packages)
+# Verificação de tipos (todos os pacotes)
 pnpm typecheck
 
-# Linting (all packages)
+# Linting (todos os pacotes)
 pnpm lint
 
-# Tests (all packages)
+# Testes (todos os pacotes)
 pnpm test
 
-# Build (all packages)
+# Build (todos os pacotes)
 pnpm build
 ```
 
-## Environment Variables
+## Variáveis de Ambiente
 
 ### API (`apps/api/.env`)
 ```env
-# Server
+# Servidor
 NODE_ENV=development
 PORT=3001
 HOST=0.0.0.0
@@ -104,34 +104,34 @@ S3_FORCE_PATH_STYLE=true
 # Auth
 JWT_SECRET=dev-secret-change-in-production
 ADMIN_EMAIL=admin@escoramento.local
-ADMIN_PASSWORD_HASH=$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S  # bcrypt of "admin123"
+ADMIN_PASSWORD_HASH=$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S  # bcrypt de "admin123"
 
-# Storage adapter (set true to use in-memory mock instead of S3)
+# Storage adapter (defina true para usar mock em memória em vez de S3)
 USE_MOCK_STORAGE=false
 ```
 
 ### Web (`apps/web/.env.local`)
 ```env
-# API URL (default works with Docker Compose)
+# URL da API (padrão funciona com Docker Compose)
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
-## Default Admin Credentials
+## Credenciais Padrão do Admin
 - **Email**: `admin@escoramento.local`
-- **Password**: `admin123`
+- **Senha**: `admin123`
 
-> **Note**: The admin authentication is a **simulated mechanism** explicitly documented as a challenge simplification. It uses JWT with HttpOnly cookies and bcrypt password hashing, but lacks registration, password reset, RBAC, or multi-user support.
+> **Nota**: A autenticação de admin é um **mecanismo simulado** explicitamente documentado como simplificação do desafio. Usa JWT com cookies HttpOnly e hash de senha bcrypt, mas não possui registro, recuperação de senha, RBAC ou suporte multi-usuário.
 
-## API Documentation
+## Documentação da API
 
-### Public Endpoints (Customer)
+### Endpoints Públicos (Cliente)
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST` | `/api/public/requests` | Create request with optional attachments (multipart/form-data) |
-| `GET` | `/api/public/requests/:requestId/track` | Lookup status by `requestId` + `token` query param |
+| Método | Caminho | Descrição |
+|--------|---------|-----------|
+| `POST` | `/api/public/requests` | Criar solicitação com anexos opcionais (multipart/form-data) |
+| `GET` | `/api/public/requests/:requestId/track` | Consultar status por `requestId` + parâmetro `token` na query |
 
-#### Create Request
+#### Criar Solicitação
 ```bash
 curl -X POST http://localhost:3001/api/public/requests \
   -F "name=John Doe" \
@@ -142,7 +142,7 @@ curl -X POST http://localhost:3001/api/public/requests \
   -F "files=@photo.jpg"
 ```
 
-Response (201):
+Resposta (201):
 ```json
 {
   "requestId": "uuid-v4",
@@ -153,12 +153,12 @@ Response (201):
 }
 ```
 
-#### Track Request
+#### Acompanhar Solicitação
 ```bash
 curl "http://localhost:3001/api/public/requests/<requestId>/track?token=<consultationToken>"
 ```
 
-Response (200):
+Resposta (200):
 ```json
 {
   "requestId": "uuid-v4",
@@ -168,41 +168,41 @@ Response (200):
 }
 ```
 
-### Admin Endpoints (Protected)
+### Endpoints Administrativos (Protegidos)
 
-All admin endpoints require authentication via HttpOnly cookie (obtained from login).
+Todos os endpoints administrativos requerem autenticação via cookie HttpOnly (obtido no login).
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `POST` | `/api/admin/auth/login` | Admin login (sets HttpOnly cookie) |
-| `POST` | `/api/admin/auth/logout` | Clear auth cookie |
-| `GET` | `/api/admin/requests` | Paginated list with status filter |
-| `GET` | `/api/admin/requests/:id` | Request detail with attachments |
-| `PATCH` | `/api/admin/requests/:id` | Update customer fields + description |
-| `PATCH` | `/api/admin/requests/:id/status` | Change status (validated transitions) |
-| `POST` | `/api/admin/requests/:id/attachments` | Upload attachment(s) (multipart) |
-| `DELETE` | `/api/admin/requests/:id/attachments/:fileId` | Remove attachment |
-| `GET` | `/api/admin/requests/:id/attachments/:fileId` | Get signed download URL (5 min expiry) |
+| Método | Caminho | Descrição |
+|--------|---------|-----------|
+| `POST` | `/api/admin/auth/login` | Login do admin (define cookie HttpOnly) |
+| `POST` | `/api/admin/auth/logout` | Limpa cookie de autenticação |
+| `GET` | `/api/admin/requests` | Lista paginada com filtro de status |
+| `GET` | `/api/admin/requests/:id` | Detalhe da solicitação com anexos |
+| `PATCH` | `/api/admin/requests/:id` | Atualiza campos do cliente + descrição |
+| `PATCH` | `/api/admin/requests/:id/status` | Altera status (transições validadas) |
+| `POST` | `/api/admin/requests/:id/attachments` | Upload de anexo(s) (multipart) |
+| `DELETE` | `/api/admin/requests/:id/attachments/:fileId` | Remove anexo |
+| `GET` | `/api/admin/requests/:id/attachments/:fileId` | Obtém URL de download assinada (expira em 5 min) |
 
-#### Admin Login
+#### Login do Admin
 ```bash
 curl -X POST http://localhost:3001/api/admin/auth/login \
   -H "Content-Type: application/json" \
   -d '{"email":"admin@escoramento.local","password":"admin123"}' \
-  -c cookies.txt  # save cookie
+  -c cookies.txt  # salva cookie
 ```
 
-#### List Requests (with cookie)
+#### Listar Solicitações (com cookie)
 ```bash
 curl -b cookies.txt "http://localhost:3001/api/admin/requests?page=1&limit=20&status=PENDING"
 ```
 
-#### Get Request Detail
+#### Obter Detalhe da Solicitação
 ```bash
 curl -b cookies.txt "http://localhost:3001/api/admin/requests/<requestId>"
 ```
 
-#### Change Status
+#### Alterar Status
 ```bash
 curl -X PATCH -b cookies.txt \
   -H "Content-Type: application/json" \
@@ -210,44 +210,44 @@ curl -X PATCH -b cookies.txt \
   "http://localhost:3001/api/admin/requests/<requestId>/status"
 ```
 
-#### Upload Attachment
+#### Upload de Anexo
 ```bash
 curl -X POST -b cookies.txt \
   -F "file=@document.pdf" \
   "http://localhost:3001/api/admin/requests/<requestId>/attachments"
 ```
 
-## MongoDB Setup
+## Configuração do MongoDB
 
-**Using Docker (recommended):**
+**Usando Docker (recomendado):**
 ```bash
 docker compose up -d mongodb
 ```
-- Connection: `mongodb://localhost:27017`
-- Database: `escoramento` (auto-created)
-- Healthcheck included in compose
+- Conexão: `mongodb://localhost:27017`
+- Banco de dados: `escoramento` (criado automaticamente)
+- Healthcheck incluído no compose
 
-**Local installation:**
-- Install MongoDB 7+
-- Run `mongod`
-- Set `MONGODB_URI` in `.env`
+**Instalação local:**
+- Instale MongoDB 7+
+- Execute `mongod`
+- Defina `MONGODB_URI` no `.env`
 
-**Indexes created automatically on startup:**
-- Unique: `requestId`, `consultationTokenHash`
-- Compound: `{ status: 1, createdAt: -1 }` for admin pagination
+**Índices criados automaticamente na inicialização:**
+- Únicos: `requestId`, `consultationTokenHash`
+- Composto: `{ status: 1, createdAt: -1 }` para paginação do admin
 
-## S3 / File Storage Setup
+## Configuração de Armazenamento S3 / Arquivos
 
-**Using MinIO via Docker (recommended):**
+**Usando MinIO via Docker (recomendado):**
 ```bash
 docker compose up -d minio
 ```
 - S3 API: `http://localhost:9000`
 - Console: `http://localhost:9001` (minioadmin / minioadmin)
-- Bucket: `escoramento` (auto-created)
+- Bucket: `escoramento` (criado automaticamente)
 
-**Using AWS S3 (production):**
-Set environment variables:
+**Usando AWS S3 (produção):**
+Defina as variáveis de ambiente:
 ```env
 S3_ENDPOINT=https://s3.<region>.amazonaws.com
 AWS_REGION=<region>
@@ -257,134 +257,134 @@ S3_BUCKET=<bucket-name>
 S3_FORCE_PATH_STYLE=false
 ```
 
-**Mock storage (testing only):**
+**Mock storage (apenas testes):**
 ```env
 USE_MOCK_STORAGE=true
 ```
-Uses in-memory storage — data lost on restart. Do not use for real evaluation.
+Usa armazenamento em memória — dados perdidos ao reiniciar. Não usar para avaliação real.
 
-## File Validation Rules
-- Maximum **5 files per request**
-- Maximum **10 MB per file**
-- Accepted formats: **PDF, PNG, JPEG**
-- Validation by **magic bytes** (file-type library), not MIME/extension alone
-- Extension derived from validated MIME type
+## Regras de Validação de Arquivos
+- Máximo de **5 arquivos por solicitação**
+- Máximo de **10 MB por arquivo**
+- Formatos aceitos: **PDF, PNG, JPEG**
+- Validação por **magic bytes** (biblioteca file-type), não apenas MIME/extensão
+- Extensão derivada do tipo MIME validado
 
 ## Decisões técnicas
 
-### Architecture: Monorepo with pnpm Workspaces
-- Single repository with `apps/api` (Fastify), `apps/web` (Next.js), `packages/contracts` (shared Zod schemas)
-- Atomic commits, shared types prevent drift, single `docker compose up`
-- Chosen over separate repos to avoid contract drift and duplicate configuration
+### Arquitetura: Monorepo com pnpm Workspaces
+- Repositório único com `apps/api` (Fastify), `apps/web` (Next.js), `packages/contracts` (schemas Zod compartilhados)
+- Commits atômicos, tipos compartilhados evitam drift, único `docker compose up`
+- Escolhido em vez de repositórios separados para evitar drift de contratos e configuração duplicada
 
-### Backend: Separate Fastify API
-- Clean separation from Next.js frontend
-- Testable domain logic without HTTP server
-- Native TypeScript, Zod integration via `fastify-type-provider-zod`
-- Alternatives considered: Next.js Route Handlers (coupled), NestJS (overhead), Go (no shared types)
+### Backend: API Fastify Separada
+- Separação limpa do frontend Next.js
+- Lógica de domínio testável sem servidor HTTP
+- TypeScript nativo, integração Zod via `fastify-type-provider-zod`
+- Alternativas consideradas: Next.js Route Handlers (acoplado), NestJS (overhead), Go (sem tipos compartilhados)
 
-### Internal Architecture: Modular Layered (Domain-Driven Light)
+### Arquitetura Interna: Modular em Camadas (Domain-Driven Light)
 ```
-routes/      → Fastify handlers (thin, HTTP only)
-services/    → Domain logic: RequestService, FileService, AuthService
-repositories/ → Data access: RequestRepository, FileRepository
-models/      → Domain entities + MongoDB documents
-plugins/     → Fastify plugins: MongoDB, S3, multipart
+routes/      → Handlers Fastify (finos, apenas HTTP)
+services/    → Lógica de domínio: RequestService, FileService, AuthService
+repositories/ → Acesso a dados: RequestRepository, FileRepository
+models/      → Entidades de domínio + documentos MongoDB
+plugins/     → Plugins Fastify: MongoDB, S3, multipart
 ```
-- Dependency direction: `routes → services → repositories`
-- Domain logic has no framework imports
-- Interfaces only where substitution adds value (S3 adapter, repository)
+- Direção das dependências: `routes → services → repositories`
+- Lógica de domínio sem imports de framework
+- Interfaces apenas onde substituição agrega valor (adapter S3, repository)
 
-### MongoDB Data Modeling
-- Single `requests` collection with embedded attachments (max 5) and status history
-- Embedded avoids `$lookup`, single-read access patterns
-- Unique indexes on `requestId` and `consultationTokenHash`
-- Compound index `{ status: 1, createdAt: -1 }` for admin pagination
-- Optimistic concurrency via `updatedAt` on status transitions
+### Modelagem de Dados MongoDB
+- Coleção única `requests` com anexos embutidos (máx. 5) e histórico de status
+- Embutido evita `$lookup`, padrões de acesso em leitura única
+- Índices únicos em `requestId` e `consultationTokenHash`
+- Índice composto `{ status: 1, createdAt: -1 }` para paginação do admin
+- Concorrência otimista via `updatedAt` nas transições de status
 
-### Authentication & Authorization
-**Public tracking (customer):**
-- Cryptographically random 32-byte token (base64url) generated at creation
-- Only bcrypt hash stored (`consultationTokenHash`) — token returned **once** in response
-- Lookup verifies via `bcrypt.compare(token, hash)`
-- Response excludes PII and attachments
+### Autenticação e Autorização
+**Acompanhamento público (cliente):**
+- Token aleatório criptograficamente seguro de 32 bytes (base64url) gerado na criação
+- Apenas hash bcrypt armazenado (`consultationTokenHash`) — token retornado **uma vez** na resposta
+- Lookup verifica via `bcrypt.compare(token, hash)`
+- Resposta exclui PII e anexos
 
-**Admin area (simulated):**
-- Single admin user via env vars (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`)
-- JWT HS256 in HttpOnly, Secure, SameSite=Strict cookie (15min access, 7d refresh)
-- Documented as challenge simplification — no registration, reset, or RBAC
+**Área administrativa (simulada):**
+- Usuário admin único via variáveis de ambiente (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`)
+- JWT HS256 em cookie HttpOnly, Secure, SameSite=Strict (15min access, 7d refresh)
+- Documentado como simplificação do desafio — sem registro, reset ou RBAC
 
-### File Upload & S3 Integration
-- Streaming upload to S3 (no full buffer in memory)
-- Magic byte validation via `file-type` on first 4KB
-- Private objects, access via signed URLs (5 min expiry)
-- S3 adapter pattern: production uses AWS SDK, local uses MinIO, tests use in-memory fake
+### Upload de Arquivos e Integração S3
+- Upload streaming para S3 (sem buffer completo em memória)
+- Validação por magic bytes via `file-type` nos primeiros 4KB
+- Objetos privados, acesso via URLs assinadas (expira em 5 min)
+- Padrão adapter S3: produção usa AWS SDK, local usa MinIO, testes usam fake em memória
 
-### MongoDB/S3 Consistency Strategy
-| Failure Scenario | Strategy |
-|------------------|----------|
-| S3 upload succeeds, MongoDB `$push` fails | Compensating delete: catch error, delete S3 object, return 500 |
-| MongoDB `$push` succeeds, S3 upload fails | Impossible — S3 upload happens first |
-| S3 delete succeeds, MongoDB `$pull` fails | Log orphan, alert, admin can retry delete |
-| MongoDB `$pull` succeeds, S3 delete fails | Retry: catch error, re-add metadata (compensating), return 500 |
+### Estratégia de Consistência MongoDB/S3
+| Cenário de Falha | Estratégia |
+|------------------|------------|
+| Upload S3 succeeds, MongoDB `$push` falha | Delete compensatório: captura erro, deleta objeto S3, retorna 500 |
+| MongoDB `$push` succeeds, upload S3 falha | Impossível — upload S3 acontece primeiro |
+| Delete S3 succeeds, MongoDB `$pull` falha | Log de órfão, alerta, admin pode repetir delete |
+| MongoDB `$pull` succeeds, delete S3 falha | Retry: captura erro, re-adiciona metadados (compensatório), retorna 500 |
 
-**Documented limitation**: Orphaned S3 objects possible if compensation fails. Periodic cleanup job out of scope.
+**Limitação documentada**: Objetos S3 órfãos possíveis se compensação falhar. Job de limpeza periódica fora de escopo.
 
-### API Contracts: Shared Zod Schemas
-- Single source of truth in `packages/contracts`
-- Runtime validation in Fastify via `fastify-type-provider-zod`
-- Frontend imports types and validates forms with same schemas
-- No OpenAPI generation — Zod schemas serve as contract
+### Contratos da API: Schemas Zod Compartilhados
+- Fonte única da verdade em `packages/contracts`
+- Validação em tempo de execução no Fastify via `fastify-type-provider-zod`
+- Frontend importa tipos e valida formulários com mesmos schemas
+- Sem geração OpenAPI — schemas Zod servem como contrato
 
-### Docker Development Environment
-- Multi-stage Dockerfiles (builder → runner, non-root user)
-- Healthchecks for proper startup ordering
-- Volumes for data persistence
-- `.env.example` documents all required variables
+### Ambiente de Desenvolvimento Docker
+- Dockerfiles multi-stage (builder → runner, usuário não-root)
+- Healthchecks para ordenação correta de inicialização
+- Volumes para persistência de dados
+- `.env.example` documenta todas as variáveis necessárias
 
 ## Uso de IA
 
-This project was developed with assistance from **Claude Code** (Anthropic's CLI agent) and its built-in subagents:
+Este projeto foi desenvolvido com assistência do **Claude Code** (agente CLI da Anthropic) e seus subagentes embutidos:
 
-| Tool / Agent | Activities Assisted | How Output Was Validated |
-|--------------|---------------------|--------------------------|
-| **Claude Code (main)** | Project scaffolding, architecture decisions (ADRs), code review, git workflow | Manual review of all generated code, running typecheck/lint/build, verifying against requirements |
-| **backend-engineer** | Fastify API implementation: routes, services, repositories, MongoDB/S3 integration, auth | TypeScript compilation, unit test logic review, manual API testing via curl |
-| **frontend-engineer** (×2 parallel) | Next.js App Router pages (customer + admin), UI components, API client, validation | TypeScript compilation, Next.js build success, accessibility review, responsive layout check |
-| **senior-architect** | Architecture proposal (ADR-001 through ADR-009), system design | Cross-referenced with challenge constraints and PROJECT_SCOPE.md |
-| **code-review** | Code quality review of implementation | Findings reported and addressed before commit |
+| Ferramenta / Agente | Atividades Assistidas | Como a Saída Foi Validada |
+|-------------------|----------------------|---------------------------|
+| **Claude Code (principal)** | Estruturação do projeto, decisões arquiteturais (ADRs), revisão de código, fluxo git | Revisão manual de todo código gerado, execução de typecheck/lint/build, verificação contra requisitos |
+| **backend-engineer** | Implementação da API Fastify: rotas, serviços, repositórios, integração MongoDB/S3, auth | Compilação TypeScript, revisão de lógica de testes unitários, testes manuais de API via curl |
+| **frontend-engineer** (×2 paralelo) | Páginas Next.js App Router (cliente + admin), componentes UI, cliente API, validação | Compilação TypeScript, build Next.js bem-sucedido, revisão de acessibilidade, verificação de layout responsivo |
+| **senior-architect** | Proposta de arquitetura (ADR-001 até ADR-009), design de sistema | Cruzado com restrições do desafio e PROJECT_SCOPE.md |
+| **code-review** | Revisão de qualidade de código da implementação | Achados reportados e endereçados antes do commit |
 
-**Validation approach:**
-1. All generated code was **read and understood** before committing
-2. **TypeScript typecheck** passed for all packages (`pnpm typecheck`)
-3. **Next.js build** and **Fastify build** completed successfully
-4. **Docker Compose** brought up full stack without errors
-5. **Manual API testing** verified endpoints against documented contracts
-6. **Architecture decisions** documented in ADRs and cross-referenced with requirements
+**Abordagem de validação:**
+1. Todo código gerado foi **lido e compreendido** antes do commit
+2. **TypeScript typecheck** passou para todos os pacotes (`pnpm typecheck`)
+3. **Build Next.js** e **build Fastify** concluídos com sucesso
+4. **Docker Compose** subiu stack completa sem erros
+5. **Testes manuais de API** verificaram endpoints contra contratos documentados
+6. **Decisões arquiteturais** documentadas em ADRs e cruzadas com requisitos
 
-No code was accepted without human review. AI-generated code was treated as draft — logic, error handling, security, and requirement alignment were verified manually.
+Nenhum código foi aceito sem revisão humana. Código gerado por IA foi tratado como rascunho — lógica, tratamento de erros, segurança e alinhamento com requisitos foram verificados manualmente.
 
-## Known Limitations & Next Improvements
+## Limitações Conhecidas e Próximas Melhorias
 
-### Current Limitations
-1. **No automated tests implemented** — test infrastructure (Vitest, testcontainers) configured but test files not written due to timebox
-2. **Admin auth is simulated** — single user, no registration/reset/RBAC, JWT secret hardcoded default
-3. **No email/password recovery** — consultation token shown once, cannot be recovered
-4. **No file replacement API** — only add/delete attachments; replacement = delete + add
-5. **No periodic S3 orphan cleanup** — compensating transactions logged but not automated
-6. **No rate limiting** — public create/track endpoints could be abused
-7. **No audit logging** — status history tracks transitions but not all admin actions
-8. **MinIO console exposed** — on port 9001 in development
+### Limitações Atuais
+1. **Sem testes automatizados implementados** — infraestrutura de testes (Vitest, testcontainers) configurada mas arquivos de teste não escritos devido ao timebox
+2. **Auth de admin é simulado** — usuário único, sem registro/reset/RBAC, segredo JWT com padrão hardcoded
+3. **Sem recuperação de email/senha** — token de consulta mostrado uma vez, não pode ser recuperado
+4. **Sem API de substituição de arquivo** — apenas adicionar/deletar anexos; substituição = delete + add
+5. **Sem limpeza periódica de órfãos S3** — transações compensatórias logadas mas não automatizadas
+6. **Sem rate limiting** — endpoints públicos create/track podem ser abusados
+7. **Sem audit logging** — histórico de status rastreia transições mas não todas ações do admin
+8. **Console MinIO exposto** — na porta 9001 em desenvolvimento
 
-### Improvements with More Time
-1. **Complete test suite**: Unit tests for status transitions, file validation, token hashing; integration tests for API flows; E2E tests for critical user journeys
-2. **Production hardening**: Rate limiting, structured logging (Pino), metrics/health endpoints, secrets management
-3. **Enhanced auth**: Multi-admin support, password reset, session management, audit trail
-4. **File features**: Replacement endpoint, bulk operations, preview/thumbnails for images
-5. **Observability**: Distributed tracing, request logging correlation IDs, error tracking
-6. **CI/CD**: GitHub Actions for lint, typecheck, test, build, Docker image publish
-7. **API versioning**: `/v1/` namespace, backward compatibility strategy
-8. **Internationalization**: Full pt-BR/EN support beyond date formatting
+### Melhorias com Mais Tempo
+1. **Suite de testes completa**: Testes unitários para transições de status, validação de arquivos, hash de token; testes de integração para fluxos de API; testes E2E para jornadas críticas de usuário
+2. **Hardening para produção**: Rate limiting, logging estruturado (Pino), endpoints de métricas/health, gerenciamento de segredos
+3. **Auth aprimorado**: Suporte multi-admin, recuperação de senha, gerenciamento de sessão, trilha de auditoria
+4. **Recursos de arquivo**: Endpoint de substituição, operações em lote, preview/thumbnails para imagens
+5. **Observabilidade**: Tracing distribuído, correlation IDs de logging de requisições, rastreamento de erros
+6. **CI/CD**: GitHub Actions para lint, typecheck, test, build, publicação de imagem Docker
+7. **Versionamento de API**: Namespace `/v1/`, estratégia de compatibilidade reversa
+8. **Internacionalização**: Suporte completo pt-BR/EN além de formatação de datas
 
-## License
-MIT — Challenge submission for evaluation purposes.
+## Licença
+MIT — Submissão de desafio para fins de avaliação.
