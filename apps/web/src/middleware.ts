@@ -1,8 +1,8 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 
-const ADMIN_PATHS = ['/admin/requests', '/admin/login'];
-const PUBLIC_PATHS = ['/admin/login'];
+const ADMIN_PATHS = ['/admin/requests'];
+const PUBLIC_PATHS = ['/admin-login'];
 
 export function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
@@ -23,7 +23,7 @@ export function middleware(request: NextRequest) {
 
   // If no refresh token and not on login page → redirect to login
   if (!refreshToken && !isPublicPath) {
-    const loginUrl = new URL('/admin/login', request.url);
+    const loginUrl = new URL('/admin-login', request.url);
     loginUrl.searchParams.set('redirect', pathname);
     return NextResponse.redirect(loginUrl);
   }
@@ -37,5 +37,5 @@ export function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ['/admin/:path*'],
+  matcher: ['/admin/:path*', '/admin-login'],
 };

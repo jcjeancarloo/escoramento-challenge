@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardHeader, CardContent, CardFooter } from '@/components/ui/card';
 import { Skeleton } from '@/components/ui/skeleton';
-import { Building2, Shield, Users, Loader2 } from 'lucide-react';
+import { Building2 } from 'lucide-react';
 
 export default function LoginForm() {
   const searchParams = useSearchParams();

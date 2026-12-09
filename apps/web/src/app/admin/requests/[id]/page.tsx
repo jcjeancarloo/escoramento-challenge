@@ -10,9 +10,9 @@ import {
   Attachment,
 } from '@/lib/validation';
 import { validateUpdateRequest, validateStatusChange } from '@/lib/validation';
-import { getStatusLabel, getStatusColor, getValidTransitions } from '@/lib/validation';
-import { Button, Input, SelectWrapper, Card, CardHeader, CardContent, Dialog, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogContent, DialogTrigger, FileUpload, Badge, Skeleton, SkeletonCard, Alert } from '@/components/ui';
-import { FileText, Image, Download, Trash2, ChevronLeft, ChevronRight, Loader2, Clock, AlertCircle, CheckCircle, XCircle, Info, Upload, Plus } from 'lucide-react';
+import { getStatusLabel, getValidTransitions } from '@/lib/validation';
+import { Button, Input, SelectWrapper, Card, CardHeader, CardContent, Dialog, DialogHeader, DialogFooter, DialogTitle, DialogDescription, DialogContent, FileUpload, Badge, Skeleton, SkeletonCard, Alert } from '@/components/ui';
+import { FileText, Image, Download, Trash2, ChevronLeft, Loader2, Clock, AlertCircle, CheckCircle, XCircle, Info, Upload } from 'lucide-react';
 
 interface FileWithPreview extends File {
   preview?: string;
@@ -91,7 +91,8 @@ export default function RequestDetailPage() {
       const errors = validation.error.flatten().fieldErrors;
       const newErrors: Partial<Record<keyof UpdateRequestInput, string>> = {};
       (Object.keys(errors) as (keyof UpdateRequestInput)[]).forEach((key) => {
-        newErrors[key] = errors[key]?.[0] || '';
+        const errorArray = errors[key as keyof typeof errors];
+        newErrors[key] = errorArray?.[0] || '';
       });
       setEditErrors(newErrors);
       return;
@@ -591,10 +592,10 @@ export default function RequestDetailPage() {
               label="Name"
               value={editData.name || ''}
               onChange={(e) => {
-                setEditData((prev) => ({ ...prev, name: e.target.value }));
-                if (editErrors.name) setEditErrors((prev) => ({ ...prev, name: '' }));
+                setEditData((prev: UpdateRequestInput) => ({ ...prev, name: e.target.value }));
+                if (editErrors['name']) setEditErrors((prev) => ({ ...prev, name: '' }));
               }}
-              error={editErrors.name}
+              error={editErrors['name']}
               disabled={isEditLoading}
             />
             <Input
@@ -602,20 +603,20 @@ export default function RequestDetailPage() {
               type="email"
               value={editData.email || ''}
               onChange={(e) => {
-                setEditData((prev) => ({ ...prev, email: e.target.value }));
-                if (editErrors.email) setEditErrors((prev) => ({ ...prev, email: '' }));
+                setEditData((prev: UpdateRequestInput) => ({ ...prev, email: e.target.value }));
+                if (editErrors['email']) setEditErrors((prev) => ({ ...prev, email: '' }));
               }}
-              error={editErrors.email}
+              error={editErrors['email']}
               disabled={isEditLoading}
             />
             <Input
               label="Phone"
               value={editData.phone || ''}
               onChange={(e) => {
-                setEditData((prev) => ({ ...prev, phone: e.target.value }));
-                if (editErrors.phone) setEditErrors((prev) => ({ ...prev, phone: '' }));
+                setEditData((prev: UpdateRequestInput) => ({ ...prev, phone: e.target.value }));
+                if (editErrors['phone']) setEditErrors((prev) => ({ ...prev, phone: '' }));
               }}
-              error={editErrors.phone}
+              error={editErrors['phone']}
               disabled={isEditLoading}
             />
             <div className="w-full">
@@ -626,8 +627,8 @@ export default function RequestDetailPage() {
                 id="description"
                 value={editData.description || ''}
                 onChange={(e) => {
-                  setEditData((prev) => ({ ...prev, description: e.target.value }));
-                  if (editErrors.description) setEditErrors((prev) => ({ ...prev, description: '' }));
+                  setEditData((prev: UpdateRequestInput) => ({ ...prev, description: e.target.value }));
+                  if (editErrors['description']) setEditErrors((prev) => ({ ...prev, description: '' }));
                 }}
                 className={`
                   w-full px-3 py-2 border rounded-xl
@@ -635,7 +636,7 @@ export default function RequestDetailPage() {
                   focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-0
                   transition-colors duration-150
                   min-h-[120px] resize-y
-                  ${editErrors.description
+                  ${editErrors['description']
                     ? 'border-[var(--color-error)] focus-visible:ring-[var(--color-error)] focus-visible:border-[var(--color-error)]'
                     : 'border-[var(--color-border)] focus-visible:ring-[var(--color-primary)] focus-visible:border-[var(--color-primary)]'
                   }
@@ -643,8 +644,8 @@ export default function RequestDetailPage() {
                 disabled={isEditLoading}
                 rows={4}
               />
-              {editErrors.description && (
-                <p className="mt-1 text-sm text-[var(--color-error)]" role="alert">{editErrors.description}</p>
+              {editErrors['description'] && (
+                <p className="mt-1 text-sm text-[var(--color-error)]" role="alert">{editErrors['description']}</p>
               )}
             </div>
             <DialogFooter>
@@ -714,6 +715,3 @@ export default function RequestDetailPage() {
     </div>
   );
 }
-
-// Import for type checking
-import type { BadgeProps } from '@/components/ui/badge';

@@ -4,7 +4,7 @@ import { useEffect, useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, CardContent, CardHeader, Button, Alert, Skeleton } from '@/components/ui';
 import type { CreateRequestResponse } from '@escoramento/contracts';
-import { Copy, Check, Loader2, FileText, Clock, AlertCircle, Info } from 'lucide-react';
+import { Copy, Check } from 'lucide-react';
 
 export default function ConfirmationPage() {
   const router = useRouter();

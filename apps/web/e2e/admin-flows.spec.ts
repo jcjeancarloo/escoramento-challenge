@@ -5,7 +5,7 @@ test.describe('Admin Flows', () => {
   const adminPassword = 'admin123';
 
   async function loginAsAdmin(page: any) {
-    await page.goto('/admin/login');
+    await page.goto('/admin-login');
     await page.fill('input[name="email"]', adminEmail);
     await page.fill('input[name="password"]', adminPassword);
     await Promise.all([
@@ -65,11 +65,11 @@ test.describe('Admin Flows', () => {
     await page.goto('/admin/requests');
 
     // Should redirect to login
-    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page).toHaveURL(/\/admin-login/);
 
     // Try to access specific request detail
     await page.goto('/admin/requests/123e4567-e89b-12d3-a456-426614174000');
-    await expect(page).toHaveURL(/\/admin\/login/);
+    await expect(page).toHaveURL(/\/admin-login/);
   });
 
   test('6. Administrador realiza login', async ({ page }) => {

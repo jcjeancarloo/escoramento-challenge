@@ -4,7 +4,7 @@ import * as React from 'react';
 import { useState, useCallback, useRef, ChangeEvent, DragEvent } from 'react';
 import { cn } from '@/lib/utils';
 import { Button } from './button';
-import { Upload, X, FileText, Image, Loader2 } from 'lucide-react';
+import { Upload, X, FileText, Image } from 'lucide-react';
 
 export const ALLOWED_MIME_TYPES = [
   'application/pdf',

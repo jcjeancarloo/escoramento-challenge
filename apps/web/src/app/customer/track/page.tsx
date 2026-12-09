@@ -1,12 +1,11 @@
 'use client';
 
 import { useState, FormEvent, ChangeEvent } from 'react';
-import { useRouter } from 'next/navigation';
 import { api } from '@/lib/api';
-import type { TrackResponse, RequestResponse, RequestStatus } from '@/lib/validation';
+import type { RequestResponse } from '@/lib/validation';
 import { trackQuerySchema } from '@/lib/validation';
 import { Button, Input, Card, CardContent, CardHeader, Badge, Alert } from '@/components/ui';
-import { Search, Loader2, FileText, Clock, AlertCircle, CheckCircle, XCircle, Info, Download, ChevronRight } from 'lucide-react';
+import { FileText, Clock, CheckCircle, XCircle, Info } from 'lucide-react';
 
 const statusLabels: Record<string, string> = {
   PENDING: 'Pendente',
@@ -45,7 +44,6 @@ const initialFormData: FormData = {
 };
 
 export default function TrackPage() {
-  const router = useRouter();
   const [formData, setFormData] = useState<FormData>(initialFormData);
   const [errors, setErrors] = useState<FormErrors>({});
   const [isLoading, setIsLoading] = useState(false);

@@ -12,8 +12,8 @@ const SelectValue = SelectPrimitive.Value;
 
 const SelectTrigger = React.forwardRef<
   React.ElementRef<typeof SelectPrimitive.Trigger>,
-  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { error?: boolean; placeholder?: string }
->(({ className, children, error, placeholder, ...props }, ref) => (
+  React.ComponentPropsWithoutRef<typeof SelectPrimitive.Trigger> & { error?: boolean }
+>(({ className, children, error, ...props }, ref) => (
   <SelectPrimitive.Trigger
     ref={ref}
     className={cn(
@@ -189,7 +189,7 @@ export function SelectWrapper({
         </Label>
       )}
       <Select onValueChange={handleChange} value={value} disabled={disabled}>
-        <SelectTrigger id={selectId} error={!!error} aria-invalid={!!error} placeholder={placeholder || 'Select...'}>
+        <SelectTrigger id={selectId} error={!!error} aria-invalid={!!error}>
           {placeholder || 'Select...'}
         </SelectTrigger>
         <SelectContent>
@@ -215,7 +215,7 @@ export function SelectWrapper({
 }
 
 // Keep SelectField for backward compatibility with different API
-export interface SelectFieldProps extends SelectWrapperProps {}
+export type SelectFieldProps = SelectWrapperProps;
 
 export function SelectField({
   label,

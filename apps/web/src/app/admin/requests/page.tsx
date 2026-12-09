@@ -5,8 +5,8 @@ import Link from 'next/link';
 import { api, type RequestStats } from '@/lib/api';
 import type { RequestListItem, RequestStatus } from '@/lib/validation';
 import { getStatusLabel, getStatusColor } from '@/lib/validation';
-import { Button, SelectWrapper, Card, CardContent, CardHeader, Badge, Table, TableHeader, TableBody, TableRow, TableCell, TableHead, Skeleton, SkeletonTable } from '@/components/ui';
-import { RefreshCw, Filter, Loader2, ChevronLeft, ChevronRight, FileText, Clock, CheckCircle } from 'lucide-react';
+import { Button, SelectWrapper, Card, CardContent, Badge, Table, TableHeader, TableBody, TableRow, TableCell, TableHead, Skeleton, SkeletonTable } from '@/components/ui';
+import { RefreshCw, Loader2, ChevronLeft, ChevronRight, FileText, Clock, CheckCircle } from 'lucide-react';
 
 interface RequestsPageState {
   requests: RequestListItem[];

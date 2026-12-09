@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { ThemeProvider } from '@/components/providers/ThemeProvider';
-import { FileText, Shield, BarChart3, Loader2, Building2 } from 'lucide-react';
+import { FileText, Shield, BarChart3, Building2 } from 'lucide-react';
 
 const features = [
   {
