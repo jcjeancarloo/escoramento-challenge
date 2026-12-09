@@ -174,7 +174,7 @@ html:has(.app-root.theme-light), body:has(.app-root.theme-light) { --background:
 .button-secondary:hover { border-color: var(--accent); }
 .request-aside { padding: 5px 4px; }
 .aside-title { padding-bottom: 12px; border-bottom: 1px solid var(--border); color: var(--muted-foreground); font-size: 9px; font-weight: 700; letter-spacing: 1px; }
-.aside-item { padding: 16px 0; display: flex; align-items: flex-start; gap: 11px; border-bottom: 1px solid var(--border); }
+.aside-item { padding: 16px 0; display: flex; align-items: center; gap: 11px; border-bottom: 1px solid var(--border); }
 .aside-item > span { flex: 0 0 26px; padding-top: 1px; color: var(--accent); font: 12px/1.5 var(--font-geist-mono), monospace; text-align: center; }
 .aside-item strong { font-size: 13px; }
 .aside-item p { margin: 4px 0 0; color: var(--muted-foreground); font-size: 12px; line-height: 1.6; }

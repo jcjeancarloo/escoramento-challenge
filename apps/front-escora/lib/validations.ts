@@ -11,7 +11,12 @@ import {
   VALID_TRANSITIONS,
 } from '@escoramento/contracts'
 
-export const createRequestSchema = CreateRequestSchema
+export const createRequestSchema = z.object({
+  name: z.string().min(1).max(200),
+  email: z.string().email(),
+  phone: z.string().min(10, 'Informe um telefone com DDD').max(20),
+  description: z.string().min(1).max(5000),
+})
 export type CreateRequestFormData = CreateRequestInput
 
 export const adminLoginSchema = AdminLoginSchema
