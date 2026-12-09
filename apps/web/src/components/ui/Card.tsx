@@ -2,15 +2,22 @@
 
 import { HTMLAttributes, forwardRef } from 'react';
 
-// eslint-disable-next-line @typescript-eslint/no-empty-object-type
-interface CardProps extends HTMLAttributes<HTMLDivElement> {}
+interface CardProps extends HTMLAttributes<HTMLDivElement> {
+  variant?: 'default' | 'elevated' | 'outlined';
+}
 
 export const Card = forwardRef<HTMLDivElement, CardProps>(
-  ({ className = '', children, ...props }, ref) => {
+  ({ className = '', children, variant = 'default', ...props }, ref) => {
+    const variantStyles = {
+      default: 'bg-[var(--color-surface)] shadow-sm border border-[var(--color-border)]',
+      elevated: 'bg-[var(--color-surface-elevated)] shadow-lg border border-[var(--color-border)]',
+      outlined: 'bg-transparent border-2 border-[var(--color-border)]',
+    };
+
     return (
       <div
         ref={ref}
-        className={`bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden ${className}`}
+        className={`rounded-2xl overflow-hidden ${variantStyles[variant]} ${className}`}
         {...props}
       >
         {children}
@@ -21,12 +28,12 @@ export const Card = forwardRef<HTMLDivElement, CardProps>(
 
 Card.displayName = 'Card';
 
-export const CardHeader = forwardRef<HTMLDivElement, CardProps>(
+export const CardHeader = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = '', children, ...props }, ref) => {
     return (
       <div
         ref={ref}
-        className={`px-6 py-4 border-b border-gray-200 ${className}`}
+        className={`px-6 py-4 border-b border-[var(--color-border)] ${className}`}
         {...props}
       >
         {children}
@@ -37,7 +44,7 @@ export const CardHeader = forwardRef<HTMLDivElement, CardProps>(
 
 CardHeader.displayName = 'CardHeader';
 
-export const CardContent = forwardRef<HTMLDivElement, CardProps>(
+export const CardContent = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = '', children, ...props }, ref) => {
     return (
       <div
@@ -53,12 +60,12 @@ export const CardContent = forwardRef<HTMLDivElement, CardProps>(
 
 CardContent.displayName = 'CardContent';
 
-export const CardFooter = forwardRef<HTMLDivElement, CardProps>(
+export const CardFooter = forwardRef<HTMLDivElement, HTMLAttributes<HTMLDivElement>>(
   ({ className = '', children, ...props }, ref) => {
     return (
       <div
         ref={ref}
-        className={`px-6 py-4 border-t border-gray-200 bg-gray-50 ${className}`}
+        className={`px-6 py-4 border-t border-[var(--color-border)] bg-[var(--color-surface-hover)] ${className}`}
         {...props}
       >
         {children}

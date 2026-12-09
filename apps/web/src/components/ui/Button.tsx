@@ -3,7 +3,7 @@
 import { ButtonHTMLAttributes, forwardRef } from 'react';
 
 interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'secondary' | 'danger' | 'ghost' | 'outline';
   size?: 'sm' | 'md' | 'lg';
   isLoading?: boolean;
   testId?: string;
@@ -12,16 +12,19 @@ interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className = '', variant = 'primary', size = 'md', isLoading = false, disabled, children, testId, ...props }, ref) => {
     const baseStyles = `
-      inline-flex items-center justify-center font-medium rounded-lg
-      transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2
+      inline-flex items-center justify-center font-medium rounded-xl
+      transition-all duration-150
+      focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2
       disabled:opacity-50 disabled:cursor-not-allowed
+      active:scale-[0.98]
     `;
 
     const variantStyles = {
-      primary: 'bg-blue-600 text-white hover:bg-blue-700 focus:ring-blue-500',
-      secondary: 'bg-gray-100 text-gray-900 hover:bg-gray-200 focus:ring-gray-500 border border-gray-300',
-      danger: 'bg-red-600 text-white hover:bg-red-700 focus:ring-red-500',
-      ghost: 'bg-transparent text-gray-700 hover:bg-gray-100 focus:ring-gray-500',
+      primary: 'bg-[var(--color-primary)] text-[var(--color-text-on-primary)] hover:bg-[var(--color-primary-hover)] focus-visible:ring-[var(--color-primary)] shadow-sm',
+      secondary: 'bg-[var(--color-surface-hover)] text-[var(--color-text)] hover:bg-[var(--color-surface)] border border-[var(--color-border)] focus-visible:ring-[var(--color-border-strong)]',
+      danger: 'bg-[var(--color-error)] text-white hover:bg-[var(--color-error)]/90 focus-visible:ring-[var(--color-error)] shadow-sm',
+      ghost: 'bg-transparent text-[var(--color-text-secondary)] hover:bg-[var(--color-surface-hover)] focus-visible:ring-[var(--color-border-strong)]',
+      outline: 'bg-transparent text-[var(--color-primary)] border border-[var(--color-primary)] hover:bg-[var(--color-primary-bg)] focus-visible:ring-[var(--color-primary)]',
     };
 
     const sizeStyles = {

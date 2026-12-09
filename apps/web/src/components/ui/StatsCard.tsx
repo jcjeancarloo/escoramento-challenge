@@ -25,7 +25,7 @@ export function StatsCard({ title, value, icon, trend, trendUp, className }: Sta
               </p>
             )}
           </div>
-          <div className="p-3 bg-[var(--color-primary-light)] rounded-xl text-[var(--color-primary)]">
+          <div className="p-3 bg-[var(--color-primary-bg)] rounded-xl text-[var(--color-primary)]">
             {icon}
           </div>
         </div>
