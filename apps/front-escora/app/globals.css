@@ -159,7 +159,7 @@ html:has(.app-root.theme-light), body:has(.app-root.theme-light) { --background:
 .attachment-list small, .detail-attachments small { display: block; margin-top: 2px; color: var(--muted-foreground); font-size: 9px; }
 .attachment-list button { width: 30px; height: 30px; display: grid; place-items: center; border: 0; border-radius: 4px; background: transparent; color: var(--muted-foreground); }
 .attachment-list button:hover { background: var(--surface-raised); color: var(--foreground); }
-.form-alert { margin-top: 14px; padding: 10px 12px; display: flex; align-items: flex-start; gap: 8px; border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); color: var(--danger); font-size: 13px; line-height: 1.5; }
+.form-alert { margin-top: 14px; padding: 10px 12px; display: inline-flex; align-items: center; gap: 0 4px; border: 1px solid color-mix(in srgb, var(--danger) 38%, transparent); border-radius: 5px; background: color-mix(in srgb, var(--danger) 8%, var(--surface)); color: var(--danger); font-size: 13px; line-height: 1.5; }
 .form-alert svg { flex: 0 0 auto; }
 .privacy-note { margin-top: 17px; padding: 10px 11px; display: flex; align-items: flex-start; gap: 8px; border-radius: 5px; background: var(--surface-raised); color: var(--muted-foreground); font-size: 12px; line-height: 1.5; }
 .privacy-note svg { flex: 0 0 auto; color: var(--accent); }
