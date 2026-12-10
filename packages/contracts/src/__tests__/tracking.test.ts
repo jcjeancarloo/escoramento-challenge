@@ -34,6 +34,7 @@ describe('tracking.ts schemas', () => {
   describe('TrackResponseSchema', () => {
     const validResponse = {
       requestId: '123e4567-e89b-12d3-a456-426614174000',
+      protocol: 'ESC-2024-ABCDEF',
       status: 'PENDING' as const,
       createdAt: '2024-01-15T10:30:00.000Z',
       updatedAt: '2024-01-15T10:30:00.000Z',

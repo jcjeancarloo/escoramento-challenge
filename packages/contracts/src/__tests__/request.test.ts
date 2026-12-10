@@ -66,6 +66,7 @@ describe('request.ts schemas', () => {
   describe('CreateRequestResponseSchema', () => {
     const validResponse = {
       requestId: '123e4567-e89b-12d3-a456-426614174000',
+      protocol: 'ESC-2024-ABCDEF',
       consultationToken: 'token-abc123',
       status: 'PENDING' as const,
       createdAt: '2024-01-15T10:30:00.000Z',
@@ -93,6 +94,7 @@ describe('request.ts schemas', () => {
   describe('RequestResponseSchema', () => {
     const validResponse = {
       requestId: '123e4567-e89b-12d3-a456-426614174000',
+      protocol: 'ESC-2024-ABCDEF',
       status: 'APPROVED' as const,
       customer: {
         name: 'John Doe',
@@ -164,6 +166,7 @@ describe('request.ts schemas', () => {
   describe('RequestListItemSchema', () => {
     const validItem = {
       requestId: '123e4567-e89b-12d3-a456-426614174000',
+      protocol: 'ESC-2024-ABCDEF',
       status: 'PENDING' as const,
       customerName: 'John Doe',
       customerEmail: 'john@example.com',
@@ -195,6 +198,7 @@ describe('request.ts schemas', () => {
       items: [
         {
           requestId: '123e4567-e89b-12d3-a456-426614174000',
+          protocol: 'ESC-2024-ABCDEF',
           status: 'PENDING' as const,
           customerName: 'John Doe',
           customerEmail: 'john@example.com',
