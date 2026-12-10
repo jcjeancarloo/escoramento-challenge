@@ -296,6 +296,9 @@ export function CustomerRequestForm() {
           <div className="form-actions mt-[19px] pt-[16px] flex items-center justify-between gap-[16px] border-t border-border">
             <span className="text-[var(--muted-foreground)] text-[12px]"><b className="text-[var(--accent)]">*</b> Campos obrigatórios</span>
             <button
+              type="submit"
+              disabled={createRequest.isPending}
+              className="button button-primary"
             >
               {createRequest.isPending ? "Criando…" : "Criar solicitação "}
               <ArrowRight size={16} />
