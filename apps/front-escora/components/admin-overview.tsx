@@ -19,29 +19,29 @@ export function AdminOverview() {
           <div className="flex flex-col">
             <div className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[max(11px,1em)] font-[700] leading-[1.4] tracking-[1.25px]"><span /> CENTRAL DE OPERAÇÃO</div>
             <h1 className="mt-[9px] mb-[5px] text-[31px] leading-[1.1] tracking-[-1.6px] font-sans text-wrap-balance">Visão geral</h1>
-            <p className="text-[var(--muted-foreground)] text-[10px]">Resumo das solicitações recebidas.</p>
+            <p className="text-[var(--muted-foreground)] text-[var(--font-size-label)]">Resumo das solicitações recebidas.</p>
           </div>
         </div>
         <div className="admin-metrics grid grid-cols-[repeat(4,minmax(0,1fr))] gap-[9px] mb-[18px]">
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Total de solicitações</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Total de solicitações</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : summary.total}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">recebidas</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">recebidas</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Aguardando</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Aguardando</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : summary.PENDING}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">análise necessária</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">análise necessária</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Em análise</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Em análise</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : summary.UNDER_REVIEW}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">em andamento</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">em andamento</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Concluídas</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Concluídas</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : summary.APPROVED + summary.CANCELLED}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">estados finais</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">estados finais</small>
           </article>
         </div>
         {error && (

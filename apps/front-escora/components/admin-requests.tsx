@@ -62,30 +62,30 @@ export function AdminRequests() {
           <div className="flex flex-col">
             <div className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[max(11px,1em)] font-[700] leading-[1.4] tracking-[1.25px]"><span /> CENTRAL DE OPERAÇÃO</div>
             <h1 className="mt-[9px] mb-[5px] text-[31px] leading-[1.1] tracking-[-1.6px] font-sans text-wrap-balance">Solicitações</h1>
-            <p className="text-[var(--muted-foreground)] text-[10px]">Localize e acompanhe os pedidos recebidos.</p>
+            <p className="text-[var(--muted-foreground)] text-[var(--font-size-label)]">Localize e acompanhe os pedidos recebidos.</p>
           </div>
-          <span className="result-count px-[9px] py-[6px] border border-border rounded-[5px] text-[var(--muted-foreground)] text-[9px]">{total} {total === 1 ? 'pedido' : 'pedidos'}</span>
+          <span className="result-count px-[9px] py-[6px] border border-border rounded-[5px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">{total} {total === 1 ? 'pedido' : 'pedidos'}</span>
         </div>
         <div className="admin-metrics grid grid-cols-[repeat(4,minmax(0,1fr))] gap-[9px] mb-[18px]">
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Todas</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Todas</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : total}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">recebidas</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">recebidas</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Aguardando</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Aguardando</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : items.filter((i) => i.status === 'PENDING').length}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">análise necessária</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">análise necessária</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Em análise</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Em análise</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : items.filter((i) => i.status === 'UNDER_REVIEW').length}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">em andamento</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">em andamento</small>
           </article>
           <article className="min-h-[87px] px-[12px] py-[12px] flex flex-col gap-[3px] border border-border rounded-[6px] bg-[var(--surface)]">
-            <span className="text-[var(--muted-foreground)] text-[9px]">Concluídas</span>
+            <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Concluídas</span>
             <strong className="font-mono text-[21px]">{isLoading ? '–' : items.filter((i) => i.status === 'APPROVED' || i.status === 'CANCELLED').length}</strong>
-            <small className="text-[var(--muted-foreground)] text-[8px]">estados finais</small>
+            <small className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">estados finais</small>
           </article>
         </div>
         {error && (
@@ -97,7 +97,7 @@ export function AdminRequests() {
           <div className="panel-heading min-h-[62px] px-[12px] py-[12px] flex items-center justify-between gap-[12px] border-b border-border">
             <div className="flex flex-col">
               <h2 className="text-[12px]">Todos os pedidos</h2>
-              <p className="mt-[3px] text-[var(--muted-foreground)] text-[9px]">Listagem paginada do servidor, filtrada por status.</p>
+              <p className="mt-[3px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Listagem paginada do servidor, filtrada por status.</p>
             </div>
           </div>
           <div className="filter-bar px-[10px] py-[10px] flex items-center gap-[7px] border-b border-border">
@@ -110,7 +110,7 @@ export function AdminRequests() {
                   setStatus(event.target.value)
                   setPage(1)
                 }}
-                className="max-w-[140px] border-0 outline-0 bg-[var(--surface)] text-[var(--foreground)] text-[9px]"
+                className="max-w-[140px] border-0 outline-0 bg-[var(--surface)] text-[var(--foreground)] text-[var(--font-size-label)]"
               >
                 <option value="ALL">Todos os status</option>
                 <option value="PENDING">Aguardando análise</option>
@@ -155,9 +155,9 @@ export function AdminRequests() {
                       <div className="table-empty min-h-[200px] flex flex-col items-center justify-center gap-[7px] p-[20px] text-center">
                         <span className="empty-glyph w-[36px] h-[36px] mb-[3px] grid place-items-center border border-border rounded-[7px] text-[var(--accent)]"><SlidersHorizontal size={19} /></span>
                         <strong className="text-[11px]">{total ? 'Nenhum pedido corresponde ao filtro selecionado.' : 'Nenhuma solicitação recebida.'}</strong>
-                        <p className="max-w-[320px] mt-[5px] text-[var(--muted-foreground)] text-[9px] leading-[1.6]">{total ? 'Tente limpar ou ajustar o filtro de status.' : 'Crie um pedido pelo portal do cliente para explorar a operação.'}</p>
+                        <p className="max-w-[320px] mt-[5px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] leading-[1.6]">{total ? 'Tente limpar ou ajustar o filtro de status.' : 'Crie um pedido pelo portal do cliente para explorar a operação.'}</p>
                         {!total && (
-                          <Link className="button button-secondary mt-[7px] min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-[var(--border)] bg-[var(--surface-raised)] text-[var(--foreground)] hover:border-[var(--accent)] transition-transform duration-166" href="/customer/new">
+                          <Link className="button button-secondary mt-[7px] min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-[var(--border)] bg-[var(--surface-raised)] text-[var(--foreground)] hover:border-[var(--accent)] transition-transform duration-166" href="/customer/new">
                             Criar solicitação <ArrowRight size={14} />
                           </Link>
                         )}
@@ -196,7 +196,7 @@ export function AdminRequests() {
               </tbody>
             </table>
           </div>
-          <div className="table-footer min-h-[45px] px-[8px] py-[13px] flex items-center justify-between gap-[12px] border-t border-border text-[var(--muted-foreground)] text-[8px]">
+          <div className="table-footer min-h-[45px] px-[8px] py-[13px] flex items-center justify-between gap-[12px] border-t border-border text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">
             <span>Exibindo {showingFrom}–{showingTo} de {total}</span>
             <div className="pagination flex items-center gap-[8px]">
               <button

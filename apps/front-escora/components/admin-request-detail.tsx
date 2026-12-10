@@ -149,8 +149,8 @@ export function AdminRequestDetail({ id }: { id: string }) {
         <section className="not-found bg-card border border-border rounded-[9px] max-w-[520px] mx-auto px-[26px] pt-[55px] pb-[55px] text-center">
           <span className="gate-icon w-[43px] h-[43px] grid place-items-center rounded-[8px] bg-[var(--surface-raised)] text-[var(--accent)] mb-[15px]"><FileText size={19} /></span>
           <h1 className="mt-[0] mb-[8px] text-[21px] tracking-[-0.7px]">Pedido não encontrado</h1>
-          <p className="mt-[0] mb-[19px] text-[var(--muted-foreground)] text-[10px] leading-[1.65]">Este registro não existe ou não pôde ser carregado.</p>
-          <Link className="button button-secondary min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-[var(--border)] bg-[var(--surface-raised)] text-[var(--foreground)] hover:border-[var(--accent)] transition-transform duration-166" href="/admin/requests">
+          <p className="mt-[0] mb-[19px] text-[var(--muted-foreground)] text-[var(--font-size-label)] leading-[1.65]">Este registro não existe ou não pôde ser carregado.</p>
+          <Link className="button button-secondary min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-[var(--border)] bg-[var(--surface-raised)] text-[var(--foreground)] hover:border-[var(--accent)] transition-transform duration-166" href="/admin/requests">
             <ArrowLeft size={15} /> Voltar à lista
           </Link>
         </section>
@@ -161,9 +161,9 @@ export function AdminRequestDetail({ id }: { id: string }) {
           </Link>
           <div className="detail-heading mb-[17px] flex items-end justify-between gap-[12px]">
             <div className="flex flex-col">
-              <div className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[8px] font-[700] tracking-[1px]"><span /> DETALHE DO PEDIDO</div>
-              <h1 className="mt-[9px] mb-[5px] font-mono text-[24px] tracking-[-1px]">{request.requestId}</h1>
-              <p className="text-[var(--muted-foreground)] text-[8px]">Criada em {formatDate(request.createdAt)}</p>
+              <div className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] font-[700] tracking-[var(--letter-spacing-wide)]"><span /> DETALHE DO PEDIDO</div>
+              <h1 className="mt-[9px] mb-[5px] font-mono text-[24px] tracking-[-1px]">{request.protocol}</h1>
+              <p className="text-[var(--muted-foreground)] text-[var(--font-size-label)]">Criada em {formatDate(request.createdAt)}</p>
             </div>
             <span className={statusClasses(request.status)}>{statusLabels[request.status]}</span>
           </div>
@@ -172,11 +172,11 @@ export function AdminRequestDetail({ id }: { id: string }) {
               <section className="detail-card bg-card border border-border rounded-[9px] p-[15px]">
                 <div className="detail-card-heading flex items-start justify-between gap-[12px] mb-[14px]">
                   <div className="flex flex-col">
-                    <h2 className="text-[11px]">Dados do solicitante</h2>
-                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[8px]">Informações para contato.</p>
+                    <h2 className="text-[13px] font-[650]">Dados do solicitante</h2>
+                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[11px]">Informações para contato.</p>
                   </div>
                   <button
-                    className="toolbar-button min-h-[31px] px-[9px] inline-flex items-center gap-[7px] border border-border rounded-[4px] bg-transparent text-[var(--muted-foreground)] text-[9px] font-[600] whitespace-nowrap hover:border-[var(--accent)] hover:text-[var(--foreground)] transition-transform duration-166"
+                    className="toolbar-button min-h-[31px] px-[9px] inline-flex items-center gap-[7px] border border-border rounded-[4px] bg-transparent text-[var(--muted-foreground)] text-[var(--font-size-label)] font-[600] whitespace-nowrap hover:border-[var(--accent)] hover:text-[var(--foreground)] transition-transform duration-166"
                     onClick={() => {
                       setValues({
                         name: request.customer.name,
@@ -202,7 +202,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                         onChange={(event) =>
                           setValues((current) => ({ ...current, name: event.target.value }))
                         }
-                        className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[10px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
+                        className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[var(--font-size-body)] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
                       />
                     </label>
                     <div className="field-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[14px] pt-0">
@@ -214,7 +214,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                           onChange={(event) =>
                             setValues((current) => ({ ...current, email: event.target.value }))
                           }
-                          className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[10px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
+                          className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[var(--font-size-body)] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
                         />
                       </label>
                       <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0 grid-col-auto">
@@ -225,7 +225,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                           onChange={(event) =>
                             setValues((current) => ({ ...current, phone: event.target.value }))
                           }
-                          className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[10px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
+                          className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[var(--font-size-body)] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
                         />
                       </label>
                     </div>
@@ -237,7 +237,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                         onChange={(event) =>
                           setValues((current) => ({ ...current, description: event.target.value }))
                         }
-                        className="w-full min-h-[112px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[10px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)] resize-vertical leading-[1.6]"
+                        className="w-full min-h-[112px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[var(--font-size-body)] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)] resize-vertical leading-[1.6]"
                       />
                     </label>
                     {errors && (
@@ -246,11 +246,11 @@ export function AdminRequestDetail({ id }: { id: string }) {
                       </div>
                     )}
                     {updateRequest.isPending ? (
-                      <button className="button button-primary align-self-start min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled>
+                      <button className="button button-primary align-self-start min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45" type="submit" disabled>
                         Salvando…
                       </button>
                     ) : (
-                      <button className="button button-primary align-self-start min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45" type="submit">
+                      <button className="button button-primary align-self-start min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45" type="submit">
                         <Save size={15} /> Salvar alterações
                       </button>
                     )}
@@ -258,21 +258,21 @@ export function AdminRequestDetail({ id }: { id: string }) {
                 ) : (
                   <div className="contact-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[14px]">
                     <div className="min-w-0 flex flex-col gap-[5px]">
-                      <span className="text-[var(--muted-foreground)] text-[7px] tracking-[0.8px] font-[700]">NOME</span>
-                      <strong className="text-[var(--foreground)] text-[9px] font-[550] overflow-anywhere">{request.customer.name}</strong>
+                      <span className="text-[var(--muted-foreground)] text-[var(--font-size-label)] tracking-[0.8px] font-[700]">NOME</span>
+                      <strong className="text-[var(--foreground)] text-[var(--font-size-label)] font-[550] overflow-anywhere">{request.customer.name}</strong>
                     </div>
                     <div className="min-w-0 flex flex-col gap-[5px]">
-                      <span className="text-[var(--muted-foreground)] text-[7px] tracking-[0.8px] font-[700]">E-MAIL</span>
-                      <strong className="text-[var(--foreground)] text-[9px] font-[550] overflow-anywhere">{request.customer.email}</strong>
+                      <span className="text-[var(--muted-foreground)] text-[var(--font-size-label)] tracking-[0.8px] font-[700]">E-MAIL</span>
+                      <strong className="text-[var(--foreground)] text-[var(--font-size-label)] font-[550] overflow-anywhere">{request.customer.email}</strong>
                     </div>
                     <div className="min-w-0 flex flex-col gap-[5px]">
-                      <span className="text-[var(--muted-foreground)] text-[7px] tracking-[0.8px] font-[700]">TELEFONE</span>
-                      <strong className="text-[var(--foreground)] text-[9px] font-[550] overflow-anywhere">{request.customer.phone}</strong>
+                      <span className="text-[var(--muted-foreground)] text-[var(--font-size-label)] tracking-[0.8px] font-[700]">TELEFONE</span>
+                      <strong className="text-[var(--foreground)] text-[var(--font-size-label)] font-[550] overflow-anywhere">{request.customer.phone}</strong>
                     </div>
                   </div>
                 )}
                 {saved && (
-                  <div className="success-inline mt-[12px] flex items-center gap-[7px] text-[var(--success)] text-[9px] role-status" role="status">
+                  <div className="success-inline mt-[12px] flex items-center gap-[7px] text-[var(--success)] text-[var(--font-size-eyebrow)] role-status" role="status">
                     <Check size={14} /> Alterações atualizadas.
                   </div>
                 )}
@@ -280,17 +280,17 @@ export function AdminRequestDetail({ id }: { id: string }) {
               <section className="detail-card bg-card border border-border rounded-[9px] p-[15px]">
                 <div className="detail-card-heading flex items-start justify-between gap-[12px] mb-[14px]">
                   <div className="flex flex-col">
-                    <h2 className="text-[11px]">Descrição da solicitação</h2>
-                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[8px]">Necessidade informada pelo cliente.</p>
+                    <h2 className="text-[13px] font-[650]">Descrição da solicitação</h2>
+                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[11px]">Necessidade informada pelo cliente.</p>
                   </div>
                 </div>
-                <p className="request-description text-[var(--muted-foreground)] text-[10px] leading-[1.7] whitespace-pre-wrap">{request.description}</p>
+                <p className="request-description text-[var(--muted-foreground)] text-[var(--font-size-label)] leading-[1.7] whitespace-pre-wrap">{request.description}</p>
               </section>
               <section className="detail-card bg-card border border-border rounded-[9px] p-[15px]">
                 <div className="detail-card-heading flex items-start justify-between gap-[12px] mb-[14px]">
                   <div className="flex flex-col">
-                    <h2 className="text-[11px]">Documentos de referência</h2>
-                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[8px]">{request.attachments.length} anexo(s)</p>
+                    <h2 className="text-[13px] font-[650]">Documentos de referência</h2>
+                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[11px]">{request.attachments.length} anexo(s)</p>
                   </div>
                 </div>
                 {request.attachments.length ? (
@@ -298,9 +298,9 @@ export function AdminRequestDetail({ id }: { id: string }) {
                     {request.attachments.map((attachment) => (
                       <li key={attachment.fileId} className="min-w-0 px-[8px] py-[8px] flex items-center gap-[9px] border border-border rounded-[5px] text-[var(--accent)]">
                         <FileText size={16} />
-                        <span className="min-w-0 flex-1 overflow-anywhere text-[var(--foreground)] text-[9px]">
-                          <strong className="text-[9px]">{attachment.originalName}</strong>
-                          <small className="block mt-[2px] text-[var(--muted-foreground)] text-[9px]">{attachment.mimeType} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</small>
+                        <span className="min-w-0 flex-1 overflow-anywhere text-[var(--foreground)] text-[var(--font-size-label)]">
+                          <strong className="text-[var(--font-size-label)]">{attachment.originalName}</strong>
+                          <small className="block mt-[2px] text-[var(--muted-foreground)] text-[var(--font-size-label)]">{attachment.mimeType} · {(attachment.size / 1024 / 1024).toFixed(2)} MB</small>
                         </span>
                         <button
                           className="icon-button w-[30px] h-[30px] flex-none grid place-items-center border border-transparent rounded-[5px] bg-transparent text-[var(--muted-foreground)] hover:border-[var(--border)] hover:text-[var(--foreground)] transition-transform duration-166"
@@ -332,7 +332,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                     ))}
                   </ul>
                 ) : (
-                  <div className="detail-empty text-[var(--muted-foreground)] text-[9px]">Nenhum documento informado.</div>
+                  <div className="detail-empty text-[var(--muted-foreground)] text-[11px]">Nenhum documento informado.</div>
                 )}
                 <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0 upload-zone min-h-[112px] flex flex-col items-center justify-center gap-[7px] border border-[var(--border)] dashed rounded-[6px] text-[var(--accent)] cursor-pointer text-center hover:border-[var(--accent)]">
                   <span>Anexar documento</span>
@@ -350,7 +350,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                   {uploadFile && (
                     <div className="mt-[8px] flex items-center gap-[8px]">
                       <FileText size={14} />
-                      <strong className="text-[var(--foreground)] text-[10px]">{uploadFile.name}</strong>
+                      <strong className="text-[var(--foreground)] text-[var(--font-size-label)]">{uploadFile.name}</strong>
                       <button
                         type="button"
                         onClick={() => {
@@ -369,7 +369,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                           )
                         }}
                         disabled={uploadAttachment.isPending}
-                        className="w-auto min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="w-auto min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
                       >
                         Enviar
                       </button>
@@ -381,21 +381,21 @@ export function AdminRequestDetail({ id }: { id: string }) {
                     </div>
                   )}
                 </label>
-                <div className="attachment-caveat mt-[11px] flex items-start gap-[7px] text-[var(--muted-foreground)] text-[8px] leading-[1.5] items-center gap-[7px]"><ShieldCheck size={14} /><span>Envio de arquivos via servidor.</span></div>
+                <div className="attachment-caveat mt-[11px] flex items-start gap-[7px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] leading-[1.5] items-center gap-[7px]"><ShieldCheck size={14} /><span>Envio de arquivos via servidor.</span></div>
               </section>
             </div>
             <aside className="detail-side-column min-w-0 flex flex-col gap-[12px]">
               <section className="detail-card status-card bg-card border border-border rounded-[9px] p-[15px]">
                 <div className="detail-card-heading flex items-start justify-between gap-[12px] mb-[14px]">
                   <div className="flex flex-col">
-                    <h2 className="text-[11px]">Atualizar status</h2>
-                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[8px]">Ações permitidas para o estado atual.</p>
+                    <h2 className="text-[13px] font-[650]">Atualizar status</h2>
+                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[11px]">Ações permitidas para o estado atual.</p>
                   </div>
                 </div>
                 {request.status === 'PENDING' && (
                   <>
                     <button
-                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[9px] hover:text-[var(--accent)] transition-transform duration-166"
+                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[var(--font-size-label)] hover:text-[var(--accent)] transition-transform duration-166"
                       onClick={() => handleChangeStatus('UNDER_REVIEW')}
                       disabled={changeStatus.isPending}
                     >
@@ -403,7 +403,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                       Iniciar análise <span>→</span>
                     </button>
                     <button
-                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[9px] hover:text-[var(--accent)] transition-transform duration-166"
+                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[var(--font-size-label)] hover:text-[var(--accent)] transition-transform duration-166"
                       onClick={() => handleChangeStatus('CANCELLED')}
                       disabled={changeStatus.isPending}
                     >
@@ -415,7 +415,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                 {request.status === 'UNDER_REVIEW' && (
                   <>
                     <button
-                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[9px] hover:text-[var(--accent)] transition-transform duration-166"
+                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[var(--font-size-label)] hover:text-[var(--accent)] transition-transform duration-166"
                       onClick={() => handleChangeStatus('APPROVED')}
                       disabled={changeStatus.isPending}
                     >
@@ -423,7 +423,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                       Aprovar solicitação <span>→</span>
                     </button>
                     <button
-                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[9px] hover:text-[var(--accent)] transition-transform duration-166"
+                      className="status-action w-full min-h-[37px] px-[8px] flex items-center gap-[8px] border-0 border-t border-border bg-transparent text-[var(--foreground)] text-left text-[var(--font-size-label)] hover:text-[var(--accent)] transition-transform duration-166"
                       onClick={() => handleChangeStatus('CANCELLED')}
                       disabled={changeStatus.isPending}
                     >
@@ -433,14 +433,14 @@ export function AdminRequestDetail({ id }: { id: string }) {
                   </>
                 )}
                 {(request.status === 'APPROVED' || request.status === 'CANCELLED') && (
-                  <div className="terminal-state pt-[12px] pb-[3px] flex items-start gap-[8px] text-[var(--muted-foreground)] text-[9px] leading-[1.5] items-center gap-[8px]"><Check size={15} /> Estado final. Nenhuma transição disponível.</div>
+                  <div className="terminal-state pt-[12px] pb-[3px] flex items-start gap-[8px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] leading-[1.5] items-center gap-[8px]"><Check size={15} /> Estado final. Nenhuma transição disponível.</div>
                 )}
                 {confirmation && (
                   <div className="confirm-change mt-[12px] px-[10px] py-[10px] border border-border rounded-[5px] bg-[var(--surface-raised)]" role="alertdialog" aria-label="Confirmar mudança de status">
-                    <p className="mt-[0] mb-[9px] text-[var(--muted-foreground)] text-[9px]">Alterar para <strong className="text-[var(--foreground)]">{statusLabels[confirmation]}</strong>?</p>
+                    <p className="mt-[0] mb-[9px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Alterar para <strong className="text-[var(--foreground)]">{statusLabels[confirmation]}</strong>?</p>
                     <div className="flex gap-[7px]">
-                      <button onClick={confirmChangeStatus} className="min-h-[27px] px-[9px] border border-[var(--accent)] rounded-[4px] bg-transparent text-[var(--accent)] text-[8px]">Confirmar</button>
-                      <button type="button" onClick={() => setConfirmation(null)} className="min-h-[27px] px-[9px] border border-border rounded-[4px] bg-transparent text-[var(--foreground)] text-[8px]">Voltar</button>
+                      <button onClick={confirmChangeStatus} className="min-h-[27px] px-[9px] border border-[var(--accent)] rounded-[4px] bg-transparent text-[var(--accent)] text-[var(--font-size-eyebrow)]">Confirmar</button>
+                      <button type="button" onClick={() => setConfirmation(null)} className="min-h-[27px] px-[9px] border border-border rounded-[4px] bg-transparent text-[var(--foreground)] text-[var(--font-size-eyebrow)]">Voltar</button>
                     </div>
                   </div>
                 )}
@@ -453,8 +453,8 @@ export function AdminRequestDetail({ id }: { id: string }) {
               <section className="detail-card bg-card border border-border rounded-[9px] p-[15px]">
                 <div className="detail-card-heading flex items-start justify-between gap-[12px] mb-[14px]">
                   <div className="flex flex-col">
-                    <h2 className="text-[11px]">Histórico</h2>
-                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[8px]">Alterações registradas no servidor.</p>
+                    <h2 className="text-[13px] font-[650]">Histórico</h2>
+                    <p className="mt-[4px] text-[var(--muted-foreground)] text-[11px]">Alterações registradas no servidor.</p>
                   </div>
                 </div>
                 <div className="timeline mt-[17px]">
@@ -462,7 +462,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                     <div className="timeline-event relative flex gap-[10px] pb-[15px]" key={`${event.at}-${index}`}>
                       <span className="timeline-mark z-[1] w-[15px] h-[15px] flex-none grid place-items-center border border-[var(--success)] rounded-full text-[var(--success)] bg-[var(--surface)]"><Check size={12} /></span>
                       <div className="flex flex-col gap-[3px]">
-                        <strong className="text-[9px]">
+                        <strong className="text-[var(--font-size-label)]">
                           {event.to === 'UNDER_REVIEW'
                             ? 'Análise iniciada'
                             : event.to === 'APPROVED'
@@ -471,7 +471,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                                 ? 'Solicitação cancelada'
                                 : `Status alterado para ${event.to}`}
                         </strong>
-                        <span className="text-[var(--muted-foreground)] text-[8px]">{formatDate(event.at)}</span>
+                        <span className="text-[var(--muted-foreground)] text-[var(--font-size-label)]">{formatDate(event.at)}</span>
                       </div>
                     </div>
                   ))}

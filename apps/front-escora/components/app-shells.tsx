@@ -24,7 +24,7 @@ function Brand({ light = false, className }: { light?: boolean; className?: stri
       <span className="brand-mark w-[34px] h-[34px] grid place-items-center rounded-[8px] bg-[var(--accent)] text-[var(--background)]"><HardHat size={18} /></span>
       <span className="brand-copy flex flex-col leading-1">
         <strong className="text-[19px] tracking-[-1.2px] font-[800]">escora<span style={{ color: 'var(--accent)' }}>.</span></strong>
-        <small className="mt-[5px] text-[var(--muted-foreground)] text-[7px] tracking-[1.1px] font-[700]">OPERAÇÃO DE LOCAÇÃO</small>
+        <small className="mt-[5px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] tracking-[1.1px] font-[700]">OPERAÇÃO DE LOCAÇÃO</small>
       </span>
     </Link>
   )
@@ -51,7 +51,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
         </div>
       </header>
       <main className="customer-main min-h-[calc(100vh-170px)]">{children}</main>
-      <footer className="customer-footer min-h-[65px] px-0 gap-[20px] flex items-center justify-between border-t border-border text-[var(--muted-foreground)] text-[9px] py-[12px] pl-[max(32px,calc((100%-1160px)/2))] pr-[max(32px,calc((100%-1160px)/2))]">
+      <footer className="customer-footer min-h-[65px] px-0 gap-[20px] flex items-center justify-between border-t border-border text-[var(--muted-foreground)] text-[var(--font-size-label)] py-[12px] pl-[max(32px,calc((100%-1160px)/2))] pr-[max(32px,calc((100%-1160px)/2))]">
         <Brand light /><span>Os dados ficam disponíveis somente nesta aba.</span><span>© 2026 Escora</span>
       </footer>
     </div>
@@ -65,8 +65,8 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const selectedId = pathname.split('/')[3]
   const showAdminNavigation = isAuthenticated && !pathname.startsWith('/admin/login')
   const navLinkClass = (active: boolean) => active
-    ? 'bg-[var(--surface)] text-[var(--foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[10px] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
-    : 'text-[var(--muted-foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[10px] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
+    ? 'bg-[var(--surface)] text-[var(--foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[var(--font-size-label)] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
+    : 'text-[var(--muted-foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[var(--font-size-label)] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
 
   return (
     <div className={`app-root theme-${theme} admin-app min-h-[100vh]`}>
@@ -74,7 +74,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         {showAdminNavigation && (
           <aside className="admin-sidebar sticky top-0 h-[calc(100vh-0px)] px-[24px] py-[15px] flex flex-col border-r border-border bg-[var(--background)]">
             <Brand light className="pb-[27px] px-[7px]" />
-            <div className="sidebar-label px-[9px] pb-[9px] pt-[13px] text-[var(--muted-foreground)] text-[8px] tracking-[1px] font-[700]">ESPAÇO DE TRABALHO</div>
+            <div className="sidebar-label px-[9px] pb-[9px] pt-[13px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] tracking-[1px] font-[700]">ESPAÇO DE TRABALHO</div>
             <nav className="admin-nav flex flex-col gap-[4px]" aria-label="Navegação administrativa">
               <Link className={navLinkClass(pathname === '/admin/overview')} href="/admin/overview">
                 <LayoutDashboard size={17} /> Visão geral
@@ -85,16 +85,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </nav>
             {selectedId && selectedId !== 'requests' && (
               <div className="sidebar-context mt-[20px] mx-[8px] px-[10px] flex flex-col gap-[7px] border border-border rounded-[6px] bg-[var(--surface)]">
-                <span className="text-[var(--muted-foreground)] text-[7px] tracking-[1px] font-[700]">SELECIONADA</span>
-                <strong className="font-mono text-[9px] overflow-anywhere">{selectedId}</strong>
-                <Link href={`/admin/requests/${selectedId}`} className="text-[var(--accent)] text-[9px]">Detalhes do pedido</Link>
+                <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] tracking-[1px] font-[700]">SELECIONADA</span>
+                <strong className="font-mono text-[var(--font-size-label)] overflow-anywhere">{selectedId}</strong>
+                <Link href={`/admin/requests/${selectedId}`} className="text-[var(--accent)] text-[var(--font-size-label)]">Detalhes do pedido</Link>
               </div>
             )}
             <div className="sidebar-bottom mt-auto px-[4px] pb-[2px] pt-[14px] flex items-center gap-[9px] border-t border-border">
               <div className="demo-user-avatar w-[29px] h-[29px] flex-none grid place-items-center rounded-[50%] bg-[var(--surface-raised)] text-[var(--accent)] text-[11px] font-[700]">A</div>
               <div className="demo-user-copy min-w-0 flex flex-col gap-[3px] flex-1">
-                <strong className="text-[var(--foreground)] text-[9px] overflow-hidden text-ellipsis whitespace-nowrap">Admin</strong>
-                <span className="text-[var(--muted-foreground)] text-[8px]">Sessão ativa</span>
+                <strong className="text-[var(--foreground)] text-[var(--font-size-label)] overflow-hidden text-ellipsis whitespace-nowrap">Admin</strong>
+                <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">Sessão ativa</span>
               </div>
               <button
                 className="icon-button w-[30px] h-[30px] flex-none grid place-items-center border border-transparent rounded-[5px] bg-transparent text-[var(--muted-foreground)] hover:border-[var(--border)] hover:text-[var(--foreground)] transition-transform duration-166"
@@ -108,7 +108,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         )}
         <section className="admin-main-column min-w-0">
           <header className="admin-topbar sticky z-[3] top-0 min-h-[57px] px-[26px] flex items-center justify-between gap-[20px] border-b border-border bg-[var(--background)]">
-            <div className="admin-breadcrumb flex items-center gap-[9px] text-[var(--muted-foreground)] text-[10px] items-center gap-[9px]">
+            <div className="admin-breadcrumb flex items-center gap-[9px] text-[var(--muted-foreground)] text-[var(--font-size-label)] items-center gap-[9px]">
               <Wrench size={15} className="text-[var(--accent)]" /><span>Operação</span><span className="crumb-separator opacity-50">/</span>
               <strong className="text-[var(--foreground)] font-[600]">
                 {pathname.includes('/login') ? 'Acesso' : pathname === '/admin/overview' ? 'Visão geral' : selectedId && selectedId !== 'requests' ? 'Solicitação' : 'Solicitações'}

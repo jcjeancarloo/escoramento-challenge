@@ -34,9 +34,9 @@ export function AdminLogin() {
 
   return (
     <div className="admin-login-wrap max-w-[470px] mx-auto px-0 pt-[38px] pb-[24px] px-[27px] bg-card border border-border rounded-[8px] w-[min(470px,100%)]">
-      <div className="login-eyebrow flex items-center gap-[8px] text-[var(--accent)] text-[8px] font-[700] tracking-[1px]"><LockKeyhole size={15} /> ACESSO DE OPERADOR</div>
+      <div className="login-eyebrow flex items-center gap-[8px] text-[var(--accent)] text-[var(--font-size-eyebrow)] font-[700] tracking-[var(--letter-spacing-wide)]"><LockKeyhole size={15} /> ACESSO DE OPERADOR</div>
       <h1 className="mt-[18px] mb-[10px] text-[41px] tracking-[-2.3px]">Entre na área<br />de operação.</h1>
-      <p className="login-description text-[var(--muted-foreground)] text-[10px] leading-[1.6]">Use o acesso demonstrativo para explorar o painel e o fluxo de solicitações.</p>
+      <p className="login-description text-[var(--muted-foreground)] text-[var(--font-size-label)] leading-[1.6]">Use o acesso demonstrativo para explorar o painel e o fluxo de solicitações.</p>
       <form className="admin-login-form mt-[20px] flex flex-col gap-[13px]" onSubmit={submit}>
         <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0">
           <span>E-mail</span>
@@ -77,20 +77,20 @@ export function AdminLogin() {
             {error}
           </div>
         )}
-        <div className="demo-credentials px-[11px] py-[12px] flex flex-col gap-[4px] border border-[var(--border)] dashed rounded-[5px] text-[var(--muted-foreground)] text-[9px]">
-          <strong className="text-[var(--foreground)] text-[9px] mb-[2px]">Credenciais de demonstração</strong>
+        <div className="demo-credentials px-[11px] py-[12px] flex flex-col gap-[4px] border border-[var(--border)] dashed rounded-[5px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">
+          <strong className="text-[var(--foreground)] text-[var(--font-size-eyebrow)] mb-[2px]">Credenciais de demonstração</strong>
           <span>admin@escora.demo</span>
           <span>Senha: escora123</span>
         </div>
         <button
-          className="button button-primary login-submit w-full min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
+          className="button button-primary login-submit w-full min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
           disabled={isPending}
         >
           {isPending ? 'Entrando…' : 'Entrar'} <LogIn size={16} />
         </button>
       </form>
-      <div className="login-warning mt-[15px] px-[10px] py-[10px] flex items-start gap-[8px] rounded-[5px] bg-[var(--surface-raised)] text-[var(--muted-foreground)] text-[9px] leading-[1.55] items-center gap-[8px]"><LockKeyhole size={15} /><span>Login apenas visual, sem autenticação real. Não use dados pessoais ou confidenciais.</span></div>
-      <Link className="login-return inline-block mt-[15px] text-[var(--muted-foreground)] text-[9px] hover:text-[var(--foreground)]" href="/">
+      <div className="login-warning mt-[15px] px-[10px] py-[10px] flex items-start gap-[8px] rounded-[5px] bg-[var(--surface-raised)] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] leading-[1.55] items-center gap-[8px]"><LockKeyhole size={15} /><span>Login apenas visual, sem autenticação real. Não use dados pessoais ou confidenciais.</span></div>
+      <Link className="login-return inline-block mt-[15px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] hover:text-[var(--foreground)]" href="/">
         Voltar ao portal do cliente
       </Link>
     </div>

@@ -18,7 +18,7 @@ function formatDate(value: string) {
 }
 
 function statusClasses(status: string) {
-  const base = 'min-h-[24px] px-[8px] inline-flex items-center border rounded-full whitespace-nowrap text-[8px] font-[650] border-border'
+  const base = 'min-h-[24px] px-[8px] inline-flex items-center border rounded-full whitespace-nowrap text-[var(--font-size-eyebrow)] font-[650] border-border'
   switch (status) {
     case 'PENDING':
       return `${base} border-[color-mix(in_srgb,_var(--accent)_55%_transparent)] text-[var(--accent)]`
@@ -47,7 +47,7 @@ export function TrackingResult({ request }: { request: TrackResponse }) {
         <span className={statusClasses(request.status)}>{statusCopy[request.status].label}</span>
       </div>
       <p className="result-description mt-[17px] text-[var(--muted-foreground)] text-[11px] leading-[1.7]">{statusCopy[request.status].detail}</p>
-      <div className="result-meta flex flex-col gap-[5px] py-[11px] border-t border-b border-border text-[var(--muted-foreground)] text-[9px]">
+      <div className="result-meta flex flex-col gap-[5px] py-[11px] border-t border-b border-border text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)]">
         <span>Criada em <strong className="text-[var(--foreground)] font-[600]">{formatDate(request.createdAt)}</strong></span>
         <span>Atualizada em <strong className="text-[var(--foreground)] font-[600]">{formatDate(request.updatedAt)}</strong></span>
       </div>
@@ -90,7 +90,7 @@ export function CustomerTracking() {
         <form className="tracking-form bg-card border border-border rounded-[9px] p-[22px]" onSubmit={lookup}>
           <div className="tracking-form-icon w-[36px] h-[36px]"><Search size={19} /></div>
           <h2 className="text-[16px]">Consultar solicitação</h2>
-          <p className="mt-[5px] text-[var(--muted-foreground)] text-[10px]">Não é necessário criar uma conta.</p>
+          <p className="mt-[5px] text-[var(--muted-foreground)] text-[var(--font-size-label)]">Não é necessário criar uma conta.</p>
           <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0 mt-[14px]">
             <span>Número da solicitação</span>
             <input
@@ -125,7 +125,7 @@ export function CustomerTracking() {
           )}
           <button
             type="submit"
-            className="button button-primary tracking-submit w-full mt-[17px] min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
+            className="button button-primary tracking-submit w-full mt-[17px] min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
             disabled={isLoading}
           >
             Consultar pedido <ArrowRight size={15} />
@@ -140,8 +140,8 @@ export function CustomerTracking() {
           <aside className="tracking-help p-[20px] p-[6px]">
             <span className="help-icon w-[34px] h-[34px] grid place-items-center rounded-[7px] bg-[var(--surface-raised)] text-[var(--accent)] mb-[13px]"><Clock3 size={18} /></span>
             <h3 className="text-[13px]">Credenciais do pedido</h3>
-            <p className="max-w-[300px] mt-[8px] text-[var(--muted-foreground)] text-[10px] leading-[1.65]">O protocolo e o token são exibidos uma única vez na confirmação. Sem eles, o pedido não pode ser consultado.</p>
-            <Link className="text-action inline-flex items-center gap-[7px] text-[var(--foreground)] text-[10px] font-bold" href="/customer/new">
+            <p className="max-w-[300px] mt-[8px] text-[var(--muted-foreground)] text-[var(--font-size-label)] leading-[1.65]">O protocolo e o token são exibidos uma única vez na confirmação. Sem eles, o pedido não pode ser consultado.</p>
+            <Link className="text-action inline-flex items-center gap-[7px] text-[var(--foreground)] text-[var(--font-size-label)] font-bold" href="/customer/new">
               Criar solicitação <ArrowRight size={14} />
             </Link>
           </aside>

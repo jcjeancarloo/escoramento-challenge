@@ -31,8 +31,8 @@ export default function HomePage() {
             <ArrowRight size={18} />
           </Link>
         </div>
-        <div className="home-footnote mt-[21px] flex items-start gap-[9px] text-[var(--muted-foreground)] text-[10px] leading-[1.55] items-center gap-[9px]"><LockKeyhole size={14} className="text-[var(--accent)] flex-none" /><span>Sem cadastro de cliente. Os dados ficam disponíveis somente enquanto esta aba estiver aberta.</span></div>
-        <div className="home-admin-link mt-[65px] pt-[18px] flex items-center gap-[10px] border-t border-border text-[var(--muted-foreground)] text-[10px] items-center gap-[10px]"><span>Equipe interna?</span><Link href="/admin/login" className="text-action inline-flex items-center gap-[7px] text-[var(--foreground)] text-[10px] font-bold">Acessar área administrativa <ArrowRight size={14} /></Link></div>
+        <div className="home-footnote mt-[21px] flex items-start gap-[9px] text-[var(--muted-foreground)] text-[var(--font-size-label)] leading-[1.55] items-center gap-[9px]"><LockKeyhole size={14} className="text-[var(--accent)] flex-none" /><span>Sem cadastro de cliente. Os dados ficam disponíveis somente enquanto esta aba estiver aberta.</span></div>
+        <div className="home-admin-link mt-[65px] pt-[18px] flex items-center gap-[10px] border-t border-border text-[var(--muted-foreground)] text-[var(--font-size-label)] items-center gap-[10px]"><span>Equipe interna?</span><Link href="/admin/login" className="text-action inline-flex items-center gap-[7px] text-[var(--foreground)] text-[var(--font-size-label)] font-bold">Acessar área administrativa <ArrowRight size={14} /></Link></div>
       </section>
     </CustomerShell>
   )

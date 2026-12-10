@@ -149,10 +149,10 @@ export function CustomerRequestForm() {
       <div className="request-columns grid grid-cols-[minmax(0,1fr)_255px] items-start gap-[22px]">
         <form className="surface bg-card border border-border rounded-[9px] p-[25px]" onSubmit={handleSubmit(onSubmit)} noValidate>
           <div className="section-heading flex items-start gap-[12px] pb-[16px] border-b border-border">
-            <span className="section-step w-[25px] h-[25px] grid place-items-center rounded-[5px] bg-[var(--surface-raised)] text-[var(--accent)] font-mono text-[10px]">01</span>
+            <span className="section-step w-[25px] h-[25px] grid place-items-center rounded-[5px] bg-[var(--surface-raised)] text-[var(--accent)] font-mono text-[var(--font-size-label)]">01</span>
             <div className="flex flex-col">
               <h2 className="text-[14px] tracking-[-0.2px]">Dados do solicitante</h2>
-              <p className="mt-[4px] text-[var(--muted-foreground)] text-[10px]">Como podemos entrar em contato?</p>
+              <p className="mt-[4px] text-[var(--muted-foreground)] text-[var(--font-size-label)]">Como podemos entrar em contato?</p>
             </div>
           </div>
           <div className="field-grid grid grid-cols-[repeat(2,minmax(0,1fr))] gap-[15px] pt-[18px]">
@@ -216,10 +216,10 @@ export function CustomerRequestForm() {
             </label>
           </div>
           <div className="section-heading section-heading-spaced flex items-start gap-[12px] pb-[16px] border-b border-border mt-[28px]">
-            <span className="section-step w-[25px] h-[25px] grid place-items-center rounded-[5px] bg-[var(--surface-raised)] text-[var(--accent)] font-mono text-[10px]">02</span>
+            <span className="section-step w-[25px] h-[25px] grid place-items-center rounded-[5px] bg-[var(--surface-raised)] text-[var(--accent)] font-mono text-[var(--font-size-label)]">02</span>
             <div className="flex flex-col">
               <h2 className="text-[14px] tracking-[-0.2px]">Sobre a solicitação</h2>
-              <p className="mt-[4px] text-[var(--muted-foreground)] text-[10px]">Detalhe a necessidade da sua obra.</p>
+              <p className="mt-[4px] text-[var(--muted-foreground)] text-[var(--font-size-label)]">Detalhe a necessidade da sua obra.</p>
             </div>
           </div>
           <div className="field-stack flex flex-col gap-[17px] pt-[18px]">
@@ -254,17 +254,17 @@ export function CustomerRequestForm() {
                   className="absolute w-[1px] h-[1px] opacity-0 overflow-hidden"
                 />
                 <UploadCloud size={20} />
-                <strong className="text-[var(--foreground)] text-[10px]">Selecionar arquivos</strong>
-                <span className="text-[var(--muted-foreground)] text-[9px]">PDF, PNG ou JPEG · até 10 MB · máximo 5</span>
+                <strong className="text-[var(--foreground)] text-[11px]">Selecionar arquivos</strong>
+                <span className="text-[var(--muted-foreground)] text-[var(--font-size-label)]">PDF, PNG ou JPEG · até 10 MB · máximo 5</span>
               </label>
               {files.length > 0 && (
                 <ul className="attachment-list mt-[8px] flex flex-col gap-[6px] list-none p-0 m-0">
                   {files.map((file, index) => (
                     <li key={`${file.name}-${index}`} className="min-w-0 px-[9px] py-[10px] flex items-center gap-[9px] border border-border rounded-[5px] text-[var(--accent)]">
                       <FileText size={16} />
-                      <span className="min-w-0 flex-1 overflow-anywhere text-[var(--foreground)] text-[10px]">
+                      <span className="min-w-0 flex-1 overflow-anywhere text-[var(--foreground)] text-[11px]">
                         {file.name}
-                        <small className="block mt-[2px] text-[var(--muted-foreground)] text-[9px]">{(file.size / 1024 / 1024).toFixed(2)} MB</small>
+                        <small className="block mt-[2px] text-[var(--muted-foreground)] text-[var(--font-size-label)]">{(file.size / 1024 / 1024).toFixed(2)} MB</small>
                       </span>
                       <button
                         type="button"
@@ -296,9 +296,6 @@ export function CustomerRequestForm() {
           <div className="form-actions mt-[19px] pt-[16px] flex items-center justify-between gap-[16px] border-t border-border">
             <span className="text-[var(--muted-foreground)] text-[12px]"><b className="text-[var(--accent)]">*</b> Campos obrigatórios</span>
             <button
-              className="button button-primary min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
-              type="submit"
-              disabled={createRequest.isPending}
             >
               {createRequest.isPending ? "Criando…" : "Criar solicitação "}
               <ArrowRight size={16} />
@@ -306,7 +303,7 @@ export function CustomerRequestForm() {
           </div>
         </form>
         <aside className="request-aside p-[5px] p-[4px]">
-          <div className="aside-title pb-[12px] border-b border-border text-[var(--muted-foreground)] text-[9px] font-[700] tracking-[1px]">ETAPAS DA SOLICITAÇÃO</div>
+          <div className="aside-title pb-[12px] border-b border-border text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] font-[700] tracking-[1px]">ETAPAS DA SOLICITAÇÃO</div>
           <div className="aside-item px-0 py-[16px] flex items-center gap-[11px] border-b border-border">
             <span className="w-[26px] pt-[1px] text-[var(--accent)] font-mono text-[12px] leading-[1.5] text-center shrink-0">01</span>
             <div className="flex flex-col">
@@ -328,7 +325,7 @@ export function CustomerRequestForm() {
               <p className="mt-[4px] text-[var(--muted-foreground)] text-[12px] leading-[1.6]">Acompanhe com o identificador e token gerados.</p>
             </div>
           </div>
-          <div className="aside-caveat mt-[17px] flex items-start gap-[8px] text-[var(--muted-foreground)] text-[9px] leading-[1.55] items-center gap-[8px]"><Check size={16} /> O recebimento não significa aprovação da locação.</div>
+          <div className="aside-caveat mt-[17px] flex items-start gap-[8px] text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] leading-[1.55] items-center gap-[8px]"><Check size={16} /> O recebimento não significa aprovação da locação.</div>
         </aside>
       </div>
     </div>
