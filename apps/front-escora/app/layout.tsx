@@ -1,5 +1,6 @@
 import { Analytics } from '@vercel/analytics/next'
 import { Lexend, Geist_Mono } from 'next/font/google'
+import Head from 'next/head'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
 import { DemoStoreProvider } from '@/components/demo-store'
@@ -14,14 +15,6 @@ export const metadata: Metadata = {
   generator: 'v0.app',
   icons: {
     icon: [
-      {
-        url: '/icon-light-32x32.png',
-        media: '(prefers-color-scheme: light)',
-      },
-      {
-        url: '/icon-dark-32x32.png',
-        media: '(prefers-color-scheme: dark)',
-      },
       {
         url: '/icon.svg',
         type: 'image/svg+xml',
@@ -43,6 +36,22 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" className="bg-background" data-scroll-behavior="smooth">
+      <Head>
+        <script
+          id="theme-init"
+          suppressHydrationWarning
+          dangerouslySetInnerHTML={{
+            __html: `(() => {
+              try {
+                const theme = localStorage.getItem('escora-theme') || 'dark'
+                const root = document.documentElement
+                root.dataset.theme = theme
+                root.classList.toggle('theme-light', theme === 'light')
+              } catch {}
+            })()`,
+          }}
+        />
+      </Head>
       <body className={`${lexend.variable} ${geistMono.variable} antialiased font-sans`}>
         <DemoStoreProvider>
           <QueryProvider>{children}</QueryProvider>

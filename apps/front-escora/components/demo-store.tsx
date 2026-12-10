@@ -1,6 +1,6 @@
 'use client'
 
-import { createContext, useContext, useState, type ReactNode } from 'react'
+import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 
 export type RequestStatus = 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'CANCELLED'
 export type RequestAttachment = { name: string; size: number; type: string }
@@ -43,6 +43,32 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
   const [lastCreatedId, setLastCreatedId] = useState<string | null>(null)
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false)
   const [theme, setTheme] = useState<Theme>('dark')
+
+  useEffect(() => {
+    // Recupera a preferência salva no localStorage na primeira montagem.
+    // O estado inicial é mantido como 'dark' para coincidir com o render do
+    // servidor e evitar erros de hidratação; o tema salvo é aplicado logo em
+    // seguida, ainda antes da primeira pintura significativa.
+    try {
+      const stored = localStorage.getItem('escora-theme') as Theme | null
+      if (stored && stored !== theme) {
+        setTheme(stored)
+      }
+    } catch {}
+    // Espelha o tema no elemento raiz do documento para que o CSS de :root
+    // e de html.theme-light entrem em vigor imediatamente (sem flash).
+    try {
+      const root = document.documentElement
+      root.dataset.theme = theme
+      root.classList.toggle('theme-light', theme === 'light')
+    } catch {}
+  }, [])
+
+  function persistTheme(next: Theme) {
+    try {
+      localStorage.setItem('escora-theme', next)
+    } catch {}
+  }
 
   function createRequest(input: NewRequest) {
     const now = new Date().toISOString()
@@ -115,7 +141,11 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
       transitionRequest,
       signIn,
       signOut: () => setIsAdminAuthenticated(false),
-      toggleTheme: () => setTheme((current) => current === 'dark' ? 'light' : 'dark'),
+      toggleTheme: () => {
+        const next = theme === 'dark' ? 'light' : 'dark'
+        setTheme(next)
+        persistTheme(next)
+      },
     }}>
       {children}
     </DemoStoreContext.Provider>

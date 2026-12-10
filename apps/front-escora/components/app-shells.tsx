@@ -2,7 +2,6 @@
 
 import Link from 'next/link'
 import { usePathname } from 'next/navigation'
-import { useState } from 'react'
 import {
   ClipboardList, HardHat, LayoutDashboard, LockKeyhole,
   LogOut, Moon, Sun, Wrench,
@@ -60,7 +59,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, logout } = useAdminSession()
-  const [theme, setTheme] = useState<'dark' | 'light'>('dark')
+  const { theme, toggleTheme } = useDemoStore()
   const pathname = usePathname()
   const selectedId = pathname.split('/')[3]
   const showAdminNavigation = isAuthenticated && !pathname.startsWith('/admin/login')
@@ -108,7 +107,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </strong>
             </div>
             <div className="header-tools flex items-center gap-[16px]">
-              <ThemeToggle theme={theme} toggleTheme={() => setTheme((current) => (current === 'dark' ? 'light' : 'dark'))} />
+              <ThemeToggle theme={theme} toggleTheme={toggleTheme} />
               {showAdminNavigation && (
                 <button
                   className="top-logout inline-flex items-center gap-[7px] border-0 bg-transparent text-[var(--muted-foreground)] text-[11px] font-[600] whitespace-nowrap hover:text-[var(--foreground)] transition-color duration-166"

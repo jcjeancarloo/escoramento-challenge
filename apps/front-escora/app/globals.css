@@ -60,7 +60,7 @@ button:disabled { cursor: not-allowed; opacity: .45; }
 @keyframes page-enter { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: translateY(0); } }
 .result-enter { animation: result-enter .42s cubic-bezier(.2,.7,.2,1) both; }
 @keyframes result-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
-html:has(.app-root.theme-light), body:has(.app-root.theme-light) { --background: #f0f0eb; --surface: #fff; --surface-raised: #f7f7f2; --foreground: #202126; --muted-foreground: rgb(32 33 38 / 66%); --border: rgb(32 33 38 / 13%); background: #f0f0eb; color-scheme: light; }
+html:has(.app-root.theme-light), body:has(.app-root.theme-light), html.theme-light { --background: #f0f0eb; --surface: #fff; --surface-raised: #f7f7f2; --foreground: #202126; --muted-foreground: rgb(32 33 38 / 66%); --border: rgb(32 33 38 / 13%); background: #f0f0eb; color-scheme: light; }
 .customer-home h1 { font-size: clamp(46px, 6vw, 68px); letter-spacing: -3.5px; }
 .page-intro h1 { font-size: clamp(40px, 5.4vw, 58px); letter-spacing: -3px; }
 .overview-link { min-height: 82px; padding: 16px; display: flex; align-items: center; gap: 13px; }
