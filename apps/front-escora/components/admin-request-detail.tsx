@@ -2,6 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
+import { useQueryClient } from '@tanstack/react-query'
 import { ArrowLeft, Check, FileText, Loader, Pencil, Save, ShieldCheck, X, Download, Trash2 } from 'lucide-react'
 import {
   useAdminRequest,
@@ -10,7 +11,9 @@ import {
   useUploadAttachment,
   useDownloadAttachment,
   useDeleteAttachment,
+  adminKeys,
 } from '@/lib/queries/admin'
+import type { RequestResponse } from '@escoramento/contracts'
 import { AdminGuard } from '@/components/admin-guard'
 
 const statusLabels: Record<string, string> = {
@@ -46,6 +49,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
   const uploadAttachment = useUploadAttachment()
   const downloadAttachment = useDownloadAttachment()
   const deleteAttachment = useDeleteAttachment()
+  const queryClient = useQueryClient()
 
   const [editing, setEditing] = useState(false)
   const [confirmation, setConfirmation] = useState<string | null>(null)
@@ -83,16 +87,21 @@ export function AdminRequestDetail({ id }: { id: string }) {
         },
       },
       {
-        onSuccess: () => {
+        onSuccess: (_data) => {
           setEditing(false)
           setErrors('')
           setSaved(true)
+          // Sincroniza o estado local do formulário com os dados persistidos,
+          // para que a interface reflita os valores atualizados sem reload.
           setValues({
-            name: values.name.trim(),
-            email: values.email.trim(),
-            phone: values.phone.trim(),
-            description: values.description.trim(),
+            name: _data.customer.name,
+            email: _data.customer.email,
+            phone: _data.customer.phone,
+            description: _data.description,
           })
+          // Invalida a mesma query consumida pelo componente (chave baseada no
+          // identificador da URL, que pode ser protocolo ou requestId).
+          queryClient.invalidateQueries({ queryKey: adminKeys.request(id) })
         },
         onError: () => {
           setErrors('Não foi possível salvar as alterações. Tente novamente.')
@@ -113,6 +122,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
       {
         onSuccess: () => {
           setConfirmation(null)
+          queryClient.invalidateQueries({ queryKey: adminKeys.request(id) })
         },
         onError: () => {
           setErrors('Não foi possível alterar o status. Tente novamente.')
@@ -138,6 +148,22 @@ export function AdminRequestDetail({ id }: { id: string }) {
     deleteAttachment.mutate(
       { id: request.requestId, fileId },
       {
+        onSuccess: () => {
+          // Atualização imediata do cache: remove apenas o anexo excluído da
+          // query consumida pelo componente (chave baseada no identificador da URL).
+          queryClient.setQueryData<RequestResponse>(
+            adminKeys.request(id),
+            (old) => {
+              if (!old) return old
+              return {
+                ...old,
+                attachments: old.attachments.filter((a) => a.fileId !== fileId),
+              }
+            },
+          )
+          // Refetch em background para garantir consistência com o servidor.
+          queryClient.invalidateQueries({ queryKey: adminKeys.request(id) })
+        },
         onError: () => {
           setErrors('Não foi possível remover o anexo. Tente novamente.')
         },
@@ -369,6 +395,7 @@ export function AdminRequestDetail({ id }: { id: string }) {
                               onSuccess: () => {
                                 setUploadFile(null)
                                 setUploadNotice('Anexo enviado com sucesso.')
+                                queryClient.invalidateQueries({ queryKey: adminKeys.request(id) })
                               },
                               onError: () => {
                                 setUploadNotice('Não foi possível enviar o anexo.')
