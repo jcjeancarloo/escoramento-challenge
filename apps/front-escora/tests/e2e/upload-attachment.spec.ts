@@ -18,8 +18,8 @@ test.describe('Upload & Attachments', () => {
     });
 
     // Expect validation error for invalid file type
-    expect(response.status).toBeLessThan(500);
+    expect(response.status).toBe(400);
     const body = await response.json();
-    expect(body.message).toContain('file') || expect(body.message).toContain('type');
+    expect(body.message).toBeDefined();
   });
 });

@@ -57,9 +57,9 @@ test.describe('Customer Flow: Create Request', () => {
     });
 
     // Expect validation error for invalid file type
-    expect(response.status).toBeLessThan(500);
+    expect(response.status).toBe(400);
     const body = await response.json();
-    expect(body.message).toContain('file') || expect(body.message).toContain('type');
+    expect(body.message).toBeDefined();
   });
 
   test('should validate file size via real backend API', async () => {
@@ -80,10 +80,8 @@ test.describe('Customer Flow: Create Request', () => {
     });
 
     // Verify API accepts the file upload
-    expect(response.status).toBeLessThan(500);
+    expect(response.status).toBe(201);
     const body = await response.json();
-    if (body.message) {
-      expect(typeof body.message).toBe('string');
-    }
+    expect(body.requestId).toBeDefined();
   });
 });
