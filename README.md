@@ -377,6 +377,44 @@ Este projeto foi desenvolvido com assistência do **Claude Code** (agente CLI da
 
 Nenhum código foi aceito sem revisão humana. Código gerado por IA foi tratado como rascunho — lógica, tratamento de erros, segurança e alinhamento com requisitos foram verificados manualmente.
 
+## Testes
+
+O monorepo usa **Vitest** para contratos e testes de integração da API, e **Playwright** para E2E do frontend.
+
+```bash
+# Roda todos os testes (contratos + API + frontend E2E)
+pnpm test
+
+# Por pacote
+pnpm --filter=contracts test   # Zod schema validation (unit)
+pnpm --filter=api test         # API integration (mongodb-memory-server, real MongoDB in-memory)
+pnpm --filter=front-escora test # Frontend E2E (Playwright)
+```
+
+### Pré-requisitos
+
+- **Contratos (`packages/contracts`)**: sem dependências externas, roda com `pnpm install`.
+- **API (`apps/api`)**: testes de integração usam `mongodb-memory-server` (MongoDB real em memória), não precisam de MongoDB instalado. Defina `FILE_STORAGE_DRIVER=memory` para usar armazenamento em memória nos testes.
+- **Frontend E2E (`apps/front-escora`)**: os testes E2E chamam a API real em `http://localhost:3001` e navegam pelo Next.js em `http://localhost:3000`. Antes de rodar, inicie ambos os serviços:
+  ```bash
+  # Terminal 1: API
+  pnpm --filter=api dev
+  # Terminal 2: Web
+  pnpm --filter=front-escora dev
+  # Terminal 3: E2E
+  pnpm --filter=front-escora test
+  ```
+
+### O que está coberto
+
+- **Contratos**: validação de schemas Zod (requests, anexos, transições de status, paginação).
+- **API (integração HTTP)**: criação pública com anexos, validação de tipo/tamanho/limite de arquivos, rastreamento público por protocolo+token, listagem paginada e filtro por status, detalhe/atualização/mudança de status admin, upload/remoção/download de anexos, estatísticas.
+- **Frontend E2E**: fluxos de cliente (criação, validação de arquivo), rastreamento, login admin e upload de anexos, todos contra a API real.
+
+### O que está fora de escopo (intencionalmente)
+
+Sem CI/CD, sem AWS S3 real (S3 testado com mock), sem testes de componente (React Testing Library), sem 100% de cobertura, sem testes de desempenho/carga, sem concorrência otimística adicional. Veja `docs/PROJECT_SCOPE.md` e `docs/EXECUTION_BRIEF.md`.
+
 ## Limitações Conhecidas e Próximas Melhorias
 
 ### Limitações Atuais
