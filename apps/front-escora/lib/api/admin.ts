@@ -1,4 +1,4 @@
-import { http, type HttpError } from './http'
+import { http, BASE_URL, HttpError } from './http'
 import {
   type RequestListResponse,
   type RequestResponse,
@@ -105,10 +105,14 @@ export async function deleteAttachment(
   id: string,
   fileId: string,
 ): Promise<void> {
-  await http(
-    `${ADMIN_BASE}/requests/${encodeURIComponent(id)}/attachments/${encodeURIComponent(fileId)}`,
+  const res = await fetch(
+    `${BASE_URL}${ADMIN_BASE}/requests/${encodeURIComponent(id)}/attachments/${encodeURIComponent(fileId)}`,
     { method: 'DELETE' },
   )
+  if (!res.ok) {
+    const body = await res.text().catch(() => undefined)
+    throw new HttpError(`HTTP ${res.status} ${res.statusText}`, res.status, body)
+  }
 }
 
 export async function downloadAttachment(

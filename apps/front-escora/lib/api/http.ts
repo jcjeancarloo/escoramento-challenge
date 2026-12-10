@@ -2,7 +2,7 @@
 // Reads the base URL from NEXT_PUBLIC_API_URL and throws on non-2xx responses.
 // Content-Type is only forced for non-multipart bodies so FormData uploads keep
 // their browser-assigned multipart boundary.
-const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
+export const BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:3001'
 
 export class HttpError extends Error {
   public readonly status: number
@@ -32,7 +32,7 @@ async function request<T = unknown>(input: string, init: RequestInit = {}): Prom
 
   const isFormData = init.body instanceof FormData
   const headers: Record<string, string> = {}
-  if (!isFormData) {
+  if (!isFormData && init.body) {
     headers['Content-Type'] = 'application/json'
   }
   if (init.headers) {
