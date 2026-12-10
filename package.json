@@ -3,25 +3,27 @@
   "version": "0.0.0",
   "private": true,
   "scripts": {
-    "dev": "pnpm --filter=web --filter=api dev",
-    "build": "pnpm --filter=contracts build && pnpm --filter=api build && pnpm --filter=web build",
-    "lint": "pnpm --filter=contracts lint && pnpm --filter=api lint && pnpm --filter=web lint",
-    "typecheck": "pnpm --filter=contracts typecheck && pnpm --filter=api typecheck && pnpm --filter=web typecheck",
-    "test": "pnpm --filter=contracts test && pnpm --filter=api test && pnpm --filter=web test",
+    "dev": "pnpm --filter=front-escora --filter=api dev",
+    "build": "pnpm --filter=contracts build && pnpm --filter=api build && pnpm --filter=front-escora build",
+    "lint": "pnpm --filter=contracts lint && pnpm --filter=api lint && pnpm --filter=front-escora lint",
+    "typecheck": "pnpm --filter=contracts typecheck && pnpm --filter=api typecheck && pnpm --filter=front-escora typecheck",
+    "test": "pnpm --filter=contracts test && pnpm --filter=api test",
+    "test:e2e": "pnpm --filter=front-escora test:e2e",
+    "test:all": "pnpm --filter=contracts test && pnpm --filter=api test && pnpm --filter=front-escora test:e2e",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down -v",
     "db:seed": "pnpm --filter=api db:seed"
   },
   "devDependencies": {
-    "@types/node": "^22.0.0",
-    "autoprefixer": "^10.7.1",
-    "eslint": "^9.0.0",
-    "postcss": "^8.5.34",
+    "@types/node": "^24.0.0",
+    "autoprefixer": "^10.4.20",
+    "eslint": "^9.17.0",
+    "postcss": "^8.5.1",
     "tailwindcss": "^4.3.5",
-    "typescript": "^5.6.0"
+    "typescript": "^5.7.3"
   },
   "engines": {
-    "node": ">=22.0.0"
+    "node": ">=24.0.0"
   },
-  "packageManager": "pnpm@9.12.0"
+  "packageManager": "pnpm@12.3.4"
 }

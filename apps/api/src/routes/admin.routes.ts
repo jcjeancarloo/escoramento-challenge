@@ -5,7 +5,6 @@ import {
   UpdateRequestSchema,
   StatusChangeSchema,
   UploadAttachmentResponseSchema,
-  SignedUrlResponseSchema,
   ErrorResponseSchema,
   PaginationQuerySchema,
   PaginationQuery,
@@ -24,63 +23,6 @@ const RequestStatsSchema = z.object({
 
 export const adminRoutes: FastifyPluginAsync = async (app) => {
   const requestService = app.requestService;
-  const authService = app.authService;
-
-  // Admin login
-  app.post('/auth/login', {
-    schema: {
-      body: z.object({ email: z.string().email(), password: z.string().min(1) }),
-      response: {
-        200: z.object({ accessToken: z.string(), expiresIn: z.number(), tokenType: z.literal('Bearer') }),
-        401: ErrorResponseSchema,
-      },
-    },
-  }, async (request, reply) => {
-    const body = request.body as { email: string; password: string };
-    const { email, password } = body;
-    const valid = await authService.validateLogin(email, password);
-    if (!valid) {
-      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid credentials' });
-    }
-    const accessToken = await authService.createAccessToken(email);
-    const refreshToken = await authService.createRefreshToken(email);
-
-    reply.setCookie('refreshToken', refreshToken, {
-      httpOnly: true,
-      secure: process.env['NODE_ENV'] === 'production',
-      sameSite: 'lax',
-      maxAge: 7 * 24 * 60 * 60 * 1000,
-      path: '/',
-      domain: 'localhost',
-    });
-
-    return { accessToken, expiresIn: 900, tokenType: 'Bearer' };
-  });
-
-  app.post('/auth/logout', {
-    schema: { response: { 200: z.object({ message: z.string() }) } },
-  }, async (request, reply) => {
-    reply.clearCookie('refreshToken', { path: '/', domain: 'localhost' });
-    return { message: 'Logged out' };
-  });
-
-  // Auth middleware - skip for login/logout
-  app.addHook('preHandler', async (request, reply) => {
-    const url = request.url;
-    if (url === '/api/admin/auth/login' || url === '/api/admin/auth/logout') {
-      return;
-    }
-    const authHeader = request.headers.authorization;
-    if (!authHeader?.startsWith('Bearer ')) {
-      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Missing or invalid token' });
-    }
-    const token = authHeader.slice(7);
-    const payload = await authService.verifyAccessToken(token);
-    if (!payload || payload.sub !== 'admin') {
-      return reply.code(401).send({ statusCode: 401, error: 'Unauthorized', message: 'Invalid token' });
-    }
-    request.admin = payload;
-  });
 
   // Get stats
   app.get('/requests/stats', {
@@ -114,7 +56,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
   // Get request detail
   app.get('/requests/:id', {
     schema: {
-      params: z.object({ id: z.string().uuid() }),
+      params: z.object({ id: z.string() }),
       response: { 200: RequestResponseSchema, 401: ErrorResponseSchema, 404: ErrorResponseSchema },
     },
   }, async (request, reply) => {
@@ -123,6 +65,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     if (!doc) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found' });
     return {
       requestId: doc.requestId,
+      protocol: doc.protocol,
       status: doc.status,
       customer: doc.customer,
       description: doc.description,
@@ -175,7 +118,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     const params = request.params as { id: string };
     const body = request.body as StatusChangeInput;
     try {
-      const doc = await requestService.changeStatus(params.id, body.status, request.admin!.email);
+      const doc = await requestService.changeStatus(params.id, body.status, 'system');
       if (!doc) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found' });
 
       return {
@@ -246,16 +189,26 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     return { message: 'Attachment deleted' };
   });
 
-  // Get signed download URL
+  // Download attachment (streams file content directly — coherent for local and S3)
   app.get('/requests/:id/attachments/:fileId', {
     schema: {
       params: z.object({ id: z.string().uuid(), fileId: z.string().uuid() }),
-      response: { 200: SignedUrlResponseSchema, 401: ErrorResponseSchema, 404: ErrorResponseSchema },
+      response: {
+        401: ErrorResponseSchema,
+        404: ErrorResponseSchema,
+      },
     },
   }, async (request, reply) => {
     const params = request.params as { id: string; fileId: string };
-    const url = await requestService.getSignedDownloadUrl(params.id, params.fileId);
-    if (!url) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Attachment not found' });
-    return { url, expiresIn: 300 };
+    const file = await requestService.downloadAttachment(params.id, params.fileId);
+    if (!file) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Attachment not found' });
+
+    // Safe Content-Disposition: quote the filename and fall back to octet-stream if unsafe.
+    const safeName = file.originalName.replace(/["\\]/g, '');
+    reply
+      .type(file.contentType)
+      .header('Content-Disposition', `attachment; filename="${safeName}"`)
+      .header('Content-Length', String(file.size));
+    return reply.send(file.stream);
   });
 };

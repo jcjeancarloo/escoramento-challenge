@@ -16,24 +16,6 @@ services:
     environment:
       MONGO_INITDB_DATABASE: escoramento
 
-  minio:
-    image: minio/minio:RELEASE.2024-01-16T16-07-38Z
-    container_name: escoramento-minio
-    command: server /data --console-address ":9001"
-    ports:
-      - "9000:9000"
-      - "9001:9001"
-    volumes:
-      - minio_data:/data
-    environment:
-      MINIO_ROOT_USER: minioadmin
-      MINIO_ROOT_PASSWORD: minioadmin
-    healthcheck:
-      test: ["CMD", "curl", "-f", "http://localhost:9000/minio/health/live"]
-      interval: 10s
-      timeout: 5s
-      retries: 5
-
   api:
     build:
       context: ./apps/api
@@ -45,34 +27,32 @@ services:
       - NODE_ENV=development
       - MONGODB_URI=mongodb://mongodb:27017
       - MONGODB_DB=escoramento
-      - S3_ENDPOINT=http://minio:9000
+      # Local filesystem storage by default (dev) — no MinIO required.
+      - FILE_STORAGE_DRIVER=local
+      - LOCAL_STORAGE_DIR=/app/.data/attachments
       - AWS_REGION=us-east-1
-      - AWS_ACCESS_KEY_ID=minioadmin
-      - AWS_SECRET_ACCESS_KEY=minioadmin
       - S3_BUCKET=escoramento
-      - S3_FORCE_PATH_STYLE=true
       - JWT_SECRET=dev-secret-change-in-production
       - ADMIN_EMAIL=admin@escoramento.local
       - ADMIN_PASSWORD_HASH=$$2b$$12$$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S
-      - USE_MOCK_STORAGE=false
       - PORT=3001
       - HOST=0.0.0.0
     depends_on:
       mongodb:
         condition: service_healthy
-      minio:
-        condition: service_healthy
+    volumes:
+      - local_attachments:/app/.data/attachments
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:3001/health"]
       interval: 10s
       timeout: 5s
       retries: 5
 
-  web:
+  front-escora:
     build:
-      context: ./apps/web
+      context: ./apps/front-escora
       dockerfile: Dockerfile
-    container_name: escoramento-web
+    container_name: escoramento-front-escora
     ports:
       - "3000:3000"
     environment:
@@ -85,3 +65,4 @@ services:
 volumes:
   mongo_data:
   minio_data:
+  local_attachments:

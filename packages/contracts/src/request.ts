@@ -12,6 +12,7 @@ export type CreateRequestInput = z.infer<typeof CreateRequestSchema>;
 
 export const CreateRequestResponseSchema = z.object({
   requestId: z.string().uuid(),
+  protocol: z.string(),
   consultationToken: z.string(),
   status: StatusEnum,
   createdAt: z.string().datetime(),
@@ -22,6 +23,7 @@ export type CreateRequestResponse = z.infer<typeof CreateRequestResponseSchema>;
 
 export const RequestResponseSchema = z.object({
   requestId: z.string().uuid(),
+  protocol: z.string(),
   status: StatusEnum,
   customer: z.object({
     name: z.string(),
@@ -39,6 +41,7 @@ export type RequestResponse = z.infer<typeof RequestResponseSchema>;
 
 export const RequestListItemSchema = z.object({
   requestId: z.string().uuid(),
+  protocol: z.string(),
   status: StatusEnum,
   customerName: z.string(),
   customerEmail: z.string().email(),

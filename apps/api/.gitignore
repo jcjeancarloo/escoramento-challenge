@@ -1,0 +1,27 @@
+# Ignore node modules
+node_modules/
+./node_modules/
+
+# Ignore TypeScript compilation artifacts
+dist/
+*.tsbuildinfo
+
+# Ignore coverage reports
+coverage/
+
+# Ignore local environment files (but NOT .env.example)
+.env
+
+# Ignore logs
+logs/
+*.log
+
+# Ignore vitest coverage
+/.vitest/
+
+# But DO NOT ignore:
+# - tests/ directory (needed for testing)
+# - TypeScript source files (*.ts)
+# - Configuration files (vitest.config.ts, tsconfig.json)
+# - ESLint config
+# - .env.example (preserved for reference)

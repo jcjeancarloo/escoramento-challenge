@@ -16,26 +16,29 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       },
     },
   }, async (request, reply) => {
-    // Parse multipart using request.parts() to handle fields and files correctly
+    // Parse multipart using request.parts() to handle fields and files correctly.
+    // Each file stream is consumed immediately (toBuffer()) inside the loop so that
+    // @fastify/busboy is never blocked waiting for an unconsumed stream to drain.
+    // Without this, backpressure on full stream buffers pauses busboy and the
+    // iterator never yields the next part — the request hangs with multiple files.
     const fields: Record<string, string> = {};
-    const uploadedFiles: Array<{ filename: string; mimetype: string; toBuffer: () => Promise<Buffer> }> = [];
+    const uploadedFiles: Array<{ originalName: string; mimeType: string; buffer: Buffer }> = [];
 
     for await (const part of request.parts()) {
       if (part.type === 'field') {
         fields[part.fieldname] = part.value as string;
       } else if (part.type === 'file') {
+        const buffer = await part.toBuffer();
         uploadedFiles.push({
-          filename: part.filename,
-          mimetype: part.mimetype,
-          toBuffer: part.toBuffer.bind(part),
+          originalName: part.filename,
+          mimeType: part.mimetype,
+          buffer,
         });
       }
     }
 
-    // DEBUG: Log parsed fields
-    request.log.info({ fields, fileCount: uploadedFiles.length }, 'Parsed multipart');
-
-    // Validate form fields
+    // Validate form fields (name, email, phone, description) — persisted as
+    // customer.{name,email,phone} and description on the request document.
     const bodyValidation = CreateRequestSchema.safeParse(fields);
     if (!bodyValidation.success) {
       return reply.code(400).send({
@@ -48,7 +51,7 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
 
     const input = bodyValidation.data;
 
-    // Validate file count
+    // Validate file count (max 5) before any storage or persistence.
     try {
       validateFileCount(uploadedFiles.length);
     } catch (err) {
@@ -62,22 +65,17 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       throw err;
     }
 
-    // Create request first (without attachments) to get requestId
-    const { request: createdRequest, consultationToken } = await requestService.createRequest({
-      ...input,
-      attachments: [],
-    });
-
-    // Upload files and add as attachments
+    // Validate all files upfront (size, MIME, magic bytes) before creating the
+    // request so invalid uploads never leave a partial record in MongoDB.
+    const validatedFiles: Array<{ originalName: string; mimeType: string; size: number; buffer: Buffer }> = [];
     for (const file of uploadedFiles) {
       try {
-        const buffer = await file.toBuffer();
         const validated = await validateFile({
-          originalName: file.filename,
-          buffer,
-          size: buffer.length,
+          originalName: file.originalName,
+          buffer: file.buffer,
+          size: file.buffer.length,
         });
-        await requestService.addAttachment(createdRequest.requestId, {
+        validatedFiles.push({
           originalName: validated.originalName,
           mimeType: validated.mimeType,
           size: validated.size,
@@ -95,8 +93,43 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       }
     }
 
+    // Create request only after all fields and files are validated.
+    const { request: createdRequest, consultationToken } = await requestService.createRequest({
+      ...input,
+      attachments: [],
+    });
+
+    // Upload files and add as attachments sequentially. If storage or persistence
+    // fails for any attachment, RequestService.addAttachment compensates by
+    // deleting the storage object; the request document remains intact with the
+    // attachments that were already added. No duplicate or partial request records.
+    for (const validated of validatedFiles) {
+      try {
+        await requestService.addAttachment(createdRequest.requestId, {
+          originalName: validated.originalName,
+          mimeType: validated.mimeType,
+          size: validated.size,
+          buffer: validated.buffer,
+        });
+      } catch (err) {
+        if (err instanceof FileValidationError) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Bad Request',
+            message: err.message,
+          });
+        }
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal Server Error',
+          message: err instanceof Error ? err.message : 'Failed to store attachment',
+        });
+      }
+    }
+
     return reply.code(201).send({
       requestId: createdRequest.requestId,
+      protocol: createdRequest.protocol,
       consultationToken,
       status: createdRequest.status,
       createdAt: createdRequest.createdAt.toISOString(),
@@ -104,9 +137,9 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
-  app.get('/requests/:requestId/track', {
+  app.get('/requests/:protocol/track', {
     schema: {
-      params: z.object({ requestId: z.string().uuid() }),
+      params: z.object({ protocol: z.string() }),
       querystring: TrackQuerySchema,
       response: {
         200: TrackResponseSchema,
@@ -115,9 +148,9 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       },
     },
   }, async (request, reply) => {
-    const params = request.params as { requestId: string };
+    const params = request.params as { protocol: string };
     const query = request.query as { token: string };
-    const doc = await requestService.getRequestForTracking(params.requestId, query.token);
+    const doc = await requestService.getRequestForTracking(params.protocol, query.token);
     if (!doc) {
       return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found or invalid token' });
     }

@@ -4,6 +4,7 @@ import { RequestStatus, Attachment, StatusTransition } from '@escoramento/contra
 export interface RequestDocument {
   _id?: ObjectId;
   requestId: string;
+  protocol: string;
   consultationTokenHash: string;
   status: RequestStatus;
   customer: {
