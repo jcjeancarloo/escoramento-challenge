@@ -33,7 +33,7 @@ test.describe('Admin Flow: Request Management', () => {
     // Test the transition logic that the admin system enforces
     await page.evaluate(() => {
       // @ts-ignore
-      const store = (window as any).demoStore;
+      const store = (window as any).appStore;
       if (store) {
         const VALID_TRANSITIONS: Record<string, string[]> = {
           PENDING: ['UNDER_REVIEW', 'CANCELLED'],
@@ -61,7 +61,7 @@ test.describe('Admin Flow: Request Management', () => {
     // Test pagination logic that the system enforces
     await page.evaluate(() => {
       // @ts-ignore
-      const store = (window as any).demoStore;
+      const store = (window as any).appStore;
       if (store) {
         // The demo store enforces pagination on the admin requests list
         // Pagination parameters are: page (default 1), limit (default 20, max 100)

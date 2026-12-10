@@ -6,7 +6,7 @@ import {
   ClipboardList, HardHat, LayoutDashboard, LockKeyhole,
   LogOut, Moon, Sun, Wrench,
 } from 'lucide-react'
-import { useDemoStore } from '@/components/demo-store'
+import { useAppStore } from '@/components/app-store'
 import { useAdminSession } from '@/components/providers/admin-session-provider'
 
 function ThemeToggle({ theme, toggleTheme }: { theme: 'dark' | 'light'; toggleTheme: () => void }) {
@@ -30,7 +30,7 @@ function Brand({ light = false, className }: { light?: boolean; className?: stri
 }
 
 export function CustomerShell({ children }: { children: React.ReactNode }) {
-  const { theme, toggleTheme } = useDemoStore()
+  const { theme, toggleTheme } = useAppStore()
   const pathname = usePathname()
   const navLinkClass = (active: boolean) => active
     ? 'text-[var(--foreground)] text-[12px] font-[600] px-0 py-[10px] hover:text-[var(--foreground)] transition-color duration-166'
@@ -59,7 +59,7 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
   const { isAuthenticated, logout } = useAdminSession()
-  const { theme, toggleTheme } = useDemoStore()
+  const { theme, toggleTheme } = useAppStore()
   const pathname = usePathname()
   const selectedId = pathname.split('/')[3]
   const showAdminNavigation = isAuthenticated && !pathname.startsWith('/admin/login')

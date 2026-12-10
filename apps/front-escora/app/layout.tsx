@@ -3,7 +3,7 @@ import { Lexend, Geist_Mono } from 'next/font/google'
 import Head from 'next/head'
 import type { Metadata, Viewport } from 'next'
 import './globals.css'
-import { DemoStoreProvider } from '@/components/demo-store'
+import { AppStoreProvider } from '@/components/app-store'
 import { QueryProvider } from '@/components/providers/query-provider'
 
 const lexend = Lexend({ subsets: ['latin'], variable: '--font-lexend' })
@@ -53,9 +53,9 @@ export default function RootLayout({
         />
       </Head>
       <body className={`${lexend.variable} ${geistMono.variable} antialiased font-sans`}>
-        <DemoStoreProvider>
+        <AppStoreProvider>
           <QueryProvider>{children}</QueryProvider>
-        </DemoStoreProvider>
+        </AppStoreProvider>
         {process.env.NODE_ENV === 'production' && <Analytics />}
       </body>
     </html>

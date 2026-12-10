@@ -5,7 +5,7 @@ This document maps the v0 frontend screens/components to the existing backend en
 
 ## Mapping Table
 
-| Funcionalidade | Origem v0 (DemoStore) | Endpoint Real | Contrato Existente |
+| Funcionalidade | Origem v0 (AppStore) | Endpoint Real | Contrato Existente |
 |---|---|---|---|
 | Criar solicitação | `createRequest(input: NewRequest)` | `POST /api/public/requests` | `CreateRequestInput` → `CreateRequestResponse` |
 | Enviar anexos | Apenas metadados em `attachments` | `POST /api/admin/requests/{id}/attachments` | `UploadAttachmentResponse` |
@@ -67,7 +67,7 @@ consultationToken: string
 1. Adapt v0 globals.css to current project (Tailwind v4 @theme)
 2. Create new layout components based on v0 app-shells (CustomerShell, AdminShell)
 3. Migrate ThemeProvider to support v0 color scheme
-4. Remove DemoStoreProvider, replace with real API hooks
+4. Remove AppStoreProvider, replace with real API hooks
 
 ### Phase 2: Customer Pages
 1. `/` - Home page with v0 visual design

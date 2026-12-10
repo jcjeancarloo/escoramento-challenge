@@ -5,7 +5,7 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 export type RequestStatus = 'PENDING' | 'UNDER_REVIEW' | 'APPROVED' | 'CANCELLED'
 export type RequestAttachment = { name: string; size: number; type: string }
 export type StatusEvent = { status: RequestStatus; note: string; at: string }
-export type DemoRequest = {
+export type AppRequest = {
   id: string
   token: string
   name: string
@@ -18,17 +18,17 @@ export type DemoRequest = {
   updatedAt: string
   history: StatusEvent[]
 }
-type NewRequest = Omit<DemoRequest, 'id' | 'token' | 'status' | 'createdAt' | 'updatedAt' | 'history'>
-type EditableFields = Pick<DemoRequest, 'name' | 'email' | 'phone' | 'description'>
+type NewRequest = Omit<AppRequest, 'id' | 'token' | 'status' | 'createdAt' | 'updatedAt' | 'history'>
+type EditableFields = Pick<AppRequest, 'name' | 'email' | 'phone' | 'description'>
 type Theme = 'dark' | 'light'
-type DemoStore = {
-  requests: DemoRequest[]
+type AppStore = {
+  requests: AppRequest[]
   lastCreatedId: string | null
   isAdminAuthenticated: boolean
   theme: Theme
-  createRequest: (input: NewRequest) => DemoRequest
-  verifyRequest: (id: string, token: string) => DemoRequest | undefined
-  getRequest: (id: string) => DemoRequest | undefined
+  createRequest: (input: NewRequest) => AppRequest
+  verifyRequest: (id: string, token: string) => AppRequest | undefined
+  getRequest: (id: string) => AppRequest | undefined
   updateRequest: (id: string, changes: EditableFields) => void
   transitionRequest: (id: string, status: RequestStatus) => boolean
   signIn: (email: string, password: string) => boolean
@@ -36,10 +36,10 @@ type DemoStore = {
   toggleTheme: () => void
 }
 
-const DemoStoreContext = createContext<DemoStore | null>(null)
+const AppStoreContext = createContext<AppStore | null>(null)
 
-export function DemoStoreProvider({ children }: { children: ReactNode }) {
-  const [requests, setRequests] = useState<DemoRequest[]>([])
+export function AppStoreProvider({ children }: { children: ReactNode }) {
+  const [requests, setRequests] = useState<AppRequest[]>([])
   const [lastCreatedId, setLastCreatedId] = useState<string | null>(null)
   const [isAdminAuthenticated, setIsAdminAuthenticated] = useState(false)
   const [theme, setTheme] = useState<Theme>('dark')
@@ -73,7 +73,7 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
   function createRequest(input: NewRequest) {
     const now = new Date().toISOString()
     const id = `ESC-${new Date().getFullYear()}-${crypto.randomUUID().slice(0, 8).toUpperCase()}`
-    const request: DemoRequest = {
+    const request: AppRequest = {
       ...input,
       id,
       token: crypto.randomUUID().replaceAll('-', ''),
@@ -129,7 +129,7 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
   }
 
   return (
-    <DemoStoreContext.Provider value={{
+    <AppStoreContext.Provider value={{
       requests,
       lastCreatedId,
       isAdminAuthenticated,
@@ -148,12 +148,12 @@ export function DemoStoreProvider({ children }: { children: ReactNode }) {
       },
     }}>
       {children}
-    </DemoStoreContext.Provider>
+    </AppStoreContext.Provider>
   )
 }
 
-export function useDemoStore() {
-  const store = useContext(DemoStoreContext)
-  if (!store) throw new Error('useDemoStore precisa estar dentro de DemoStoreProvider.')
+export function useAppStore() {
+  const store = useContext(AppStoreContext)
+  if (!store) throw new Error('useAppStore precisa estar dentro de AppStoreProvider.')
   return store
 }
