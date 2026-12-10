@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, ArrowRight, Check, Clock3, LockKeyhole, Search, X } from 'lucide-react'
+import { ArrowLeft, ArrowRight, Check, Clock3, Search, X } from 'lucide-react'
 import { useTrackRequest } from '@/lib/queries/customer'
 import type { TrackResponse } from '@escoramento/contracts'
 
@@ -18,7 +18,7 @@ function formatDate(value: string) {
 }
 
 function statusClasses(status: string) {
-  const base = 'min-h-[24px] px-[8px] inline-flex items-center border rounded-full whitespace-nowrap text-[var(--font-size-eyebrow)] font-[650] border-border'
+  const base = 'min-h-[24px] px-[8px] inline-flex items-center border rounded-full whitespace-nowrap text-[10px] font-[650] border-border'
   switch (status) {
     case 'PENDING':
       return `${base} border-[color-mix(in_srgb,_var(--accent)_55%_transparent)] text-[var(--accent)]`
@@ -118,21 +118,13 @@ export function CustomerTracking() {
               <X size={15} /> Não foi possível localizar o pedido com essas credenciais.
             </div>
           )}
-          {attempted && isLoading && !request && (
-            <div className="form-alert mt-[14px] px-[10px] py-[10px] inline-flex items-center gap-[4px] border border-[color-mix(in_srgb,var(--danger)_38%,transparent)] rounded-[5px] bg-[color-mix(in_srgb,var(--danger)_8%,var(--surface))] text-[var(--danger)] text-[13px] leading-[1.5]" role="alert">
-              <ArrowRight size={14} /> Consultando pedido…
-            </div>
-          )}
           <button
             type="submit"
             className="button button-primary tracking-submit w-full mt-[17px] min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
             disabled={isLoading}
           >
-            Consultar pedido <ArrowRight size={15} />
+            {isLoading ? "Consultando…" : "Consultar pedido"} <ArrowRight size={15} />
           </button>
-          <div className="privacy-note mt-[17px] px-[10px] py-[10px] flex items-start gap-[8px] rounded-[5px] bg-[var(--surface-raised)] text-[var(--muted-foreground)] text-[12px] leading-[1.5] items-center gap-[8px]">
-            <LockKeyhole size={14} /> O token fica disponível somente nesta aba.
-          </div>
         </form>
         {attempted && request ? (
           <TrackingResult request={request} />

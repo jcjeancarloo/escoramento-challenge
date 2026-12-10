@@ -389,12 +389,12 @@ export function AdminRequestDetail({ id }: { id: string }) {
                         type="button"
                         onClick={() => {
                           if (!uploadFile || !request) return
+                          setUploadNotice('')
                           uploadAttachment.mutate(
                             { id: request.requestId, file: uploadFile },
                             {
                               onSuccess: () => {
                                 setUploadFile(null)
-                                setUploadNotice('Anexo enviado com sucesso.')
                                 queryClient.invalidateQueries({ queryKey: adminKeys.request(id) })
                               },
                               onError: () => {
