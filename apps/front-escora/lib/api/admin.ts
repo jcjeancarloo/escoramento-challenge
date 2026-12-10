@@ -1,11 +1,10 @@
-import { http } from './http'
+import { http, type HttpError } from './http'
 import {
   type RequestListResponse,
   type RequestResponse,
   type UpdateRequestInput,
   type StatusChangeInput,
   type UploadAttachmentResponse,
-  type SignedUrlResponse,
 } from '@escoramento/contracts'
 
 const ADMIN_BASE = '/api/admin'
@@ -112,12 +111,17 @@ export async function deleteAttachment(
   )
 }
 
-export async function getAttachmentUrl(
+export async function downloadAttachment(
   id: string,
   fileId: string,
-): Promise<SignedUrlResponse> {
-  return http<SignedUrlResponse>(
-    `${ADMIN_BASE}/requests/${encodeURIComponent(id)}/attachments/${encodeURIComponent(fileId)}`,
+): Promise<Blob> {
+  const res = await fetch(
+    `${BASE_URL}${ADMIN_BASE}/requests/${encodeURIComponent(id)}/attachments/${encodeURIComponent(fileId)}`,
     { method: 'GET' },
   )
+  if (!res.ok) {
+    const body = await res.text().catch(() => undefined)
+    throw new HttpError(`HTTP ${res.status} ${res.statusText}`, res.status, body)
+  }
+  return res.blob()
 }

@@ -14,7 +14,7 @@ import {
   changeStatus,
   uploadAttachment,
   deleteAttachment,
-  getAttachmentUrl,
+  downloadAttachment,
 } from '@/lib/api/admin'
 import type { RequestListItem, RequestListResponse, RequestResponse } from '@escoramento/contracts'
 
@@ -196,7 +196,7 @@ export function useUploadAttachment(
 export function useDownloadAttachment(
   options?: Omit<
     UseMutationOptions<
-      string,
+      Blob,
       Error,
       { id: string; fileId: string },
       unknown
@@ -205,8 +205,7 @@ export function useDownloadAttachment(
   >,
 ) {
   return useMutation({
-    mutationFn: ({ id, fileId }) =>
-      getAttachmentUrl(id, fileId).then((res) => res.url),
+    mutationFn: ({ id, fileId }) => downloadAttachment(id, fileId),
     ...options,
   })
 }

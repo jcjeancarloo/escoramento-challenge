@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react'
 import Link from 'next/link'
-import { ArrowLeft, Check, FileText, Pencil, Save, ShieldCheck, X, Download, Trash2 } from 'lucide-react'
+import { ArrowLeft, Check, FileText, Loader, Pencil, Save, ShieldCheck, X, Download, Trash2 } from 'lucide-react'
 import {
   useAdminRequest,
   useUpdateRequest,
@@ -121,8 +121,15 @@ export function AdminRequestDetail({ id }: { id: string }) {
     )
   }
 
-  function handleDownload(url: string) {
-    window.open(url, '_blank')
+  function handleDownload(blob: Blob, originalName: string) {
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = originalName
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
   }
 
   function handleDeleteAttachment(fileId: string) {
@@ -317,7 +324,8 @@ export function AdminRequestDetail({ id }: { id: string }) {
                             downloadAttachment.mutate(
                               { id: request.requestId, fileId: attachment.fileId },
                               {
-                                onSuccess: (url) => handleDownload(url),
+                                onSuccess: (blob) =>
+                                  handleDownload(blob, attachment.originalName),
                                 onError: () => {
                                   setErrors('Não foi possível gerar o link de download.')
                                 },
@@ -369,9 +377,15 @@ export function AdminRequestDetail({ id }: { id: string }) {
                           )
                         }}
                         disabled={uploadAttachment.isPending}
-                        className="w-auto min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
+                        className="button button-primary min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[var(--font-size-label)] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166 disabled:cursor-not-allowed disabled:opacity-45"
                       >
-                        Enviar
+                        {uploadAttachment.isPending ? (
+                          <>
+                            Enviando… <Loader size={14} />
+                          </>
+                        ) : (
+                          'Enviar'
+                        )}
                       </button>
                     </div>
                   )}
