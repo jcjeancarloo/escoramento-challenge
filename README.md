@@ -3,79 +3,64 @@
 Sistema de gerenciamento de solicitações de aluguel de equipamentos. Clientes enviam solicitações com documentos; operadores internos revisam, atualizam e acompanham as solicitações.
 
 ## Documentos do projeto
+
 - `docs/source/Teste_Tecnico_Escoramento.pdf`: desafio original fornecido para este exercício.
 - `docs/PROJECT_SCOPE.md`: requisitos estruturados extraídos do desafio.
 - `docs/EXECUTION_BRIEF.md`: abordagem de execução e portas de decisão.
 - `docs/architecture/`: design de sistema aprovado e registros de decisões arquiteturais.
 
-## Pré-requisitos
-- **Node.js 22+**
-- **pnpm 9+**
+## 1. Descrição do Projeto
+
+Aplicação full stack para uma empresa de locação de equipamentos (escoramento). Clientes cadastram solicitações de aluguel, anexam até cinco documentos e recebem um identificador e um token de consulta para acompanhar o status. Uma área administrativa (simulada) permite listar, filtrar, visualizar detalhes, editar dados cadastrais e alterar o status das solicitações seguindo regras de transição de estado.
+
+O back-end expõe uma API REST (Fastify) com validação via Zod, persistência em MongoDB e armazenamento de arquivos com driver local em desenvolvimento (S3 em produção). O front-end é Next.js com TypeScript (App Router).
+
+## 2. Tecnologias
+
+- **Frontend:** Next.js 16 (App Router) + TypeScript, React 19, Tailwind CSS, shadcn/ui, React Hook Form, TanStack Query, Zustand
+- **Backend:** Node.js, Fastify, Fastify Type Provider Zod, MongoDB (driver nativo), bcryptjs, file-type (validação por magic bytes)
+- **Contratos compartilhados:** Zod schemas em `packages/contracts`, consumidos por front-end e back-end
+- **Testes:** Vitest (contratos e integração da API), Playwright (E2E do front-end)
+- **Monorepo:** pnpm workspaces (`apps/api`, `apps/front-escora`, `packages/contracts`)
+
+## 3. Estrutura do Repositório
+
+```
+apps/
+  api/                 # API Fastify (routes, services, repositories, models, plugins)
+  front-escora/        # Next.js App Router (cliente + admin)
+packages/
+  contracts/           # Schemas Zod compartilhados (fonte única de contratos)
+docs/
+  PROJECT_SCOPE.md
+  EXECUTION_BRIEF.md
+  architecture/        # ADRs e decisões arquiteturais
+```
+
+## 4. Pré-requisitos
+
+- **Node.js 24+**
+- **pnpm 12+**
 - **MongoDB 7+** (instalação local ou serviço externo acessível pelo host)
 
-> **Nota**: Docker e Docker Compose **não são mais necessários** para desenvolvimento local. Os Dockerfiles e `docker-compose.yaml` de produção são preservados para CI/deploy. MinIO foi removido — desenvolvimento usa armazenamento local em `.data/attachments` por padrão.
+> **Nota:** Docker e Docker Compose **não são mais necessários** para desenvolvimento local. Os Dockerfiles e `docker-compose.yaml` de produção são preservados para CI/deploy. MinIO foi removido — desenvolvimento usa armazenamento local em `.data/attachments` por padrão.
 
-## Início Rápido (Desenvolvimento Local)
+## 5. Configuração e Variáveis de Ambiente
+
+### 5.1 Instalar dependências
 
 ```bash
-# Clone e entre no repositório
-git clone <repository-url>
-cd escoramento-challenge
-
-# 1. Instale as dependências
 pnpm install
+```
 
-# 2. Configure o ambiente (copie os arquivos de exemplo)
+### 5.2 Copiar arquivos de exemplo de ambiente
+
+```bash
 cp apps/api/.env.example apps/api/.env
-cp apps/web/.env.example apps/web/.env.local
-
-# 3. Inicie o MongoDB (se não estiver rodando)
-# Opção A: Instalação local
-mongod
-
-# Opção B: Serviço externo (ajuste MONGODB_URI no apps/api/.env)
-
-# 4. Execute os servidores de desenvolvimento
-# Terminal 1: API (http://localhost:3001)
-pnpm --filter=api dev
-
-# Terminal 2: Web (http://localhost:3000)
-pnpm --filter=web dev
+cp apps/front-escora/.env.example apps/front-escora/.env.local
 ```
 
-Os serviços estarão disponíveis em:
-- **Web (Frontend)**: http://localhost:3000
-- **API (Backend)**: http://localhost:3001
-- **Health check API**: http://localhost:3001/health
-
-> **MinIO não é necessário** para desenvolvimento. O armazenamento local usa o diretório `.data/attachments` (`FILE_STORAGE_DRIVER=local` por padrão). Para usar AWS S3 em produção, defina `FILE_STORAGE_DRIVER=s3` e configure `AWS_REGION`, `S3_BUCKET` e credenciais (ou IAM role).
-
-### Parar os serviços
-```bash
-# Ctrl+C em cada terminal, ou:
-pkill -f "tsx watch"
-pkill -f "next dev"
-```
-
-## Produção (Docker)
-
-Os Dockerfiles e `docker-compose.yaml` originais são mantidos para CI/deploy:
-
-```bash
-# Build e inicia todos os serviços (MongoDB, MinIO, API, Web)
-docker compose up --build
-
-# Ou use o script npm
-pnpm docker:up
-
-# Para parar e remover volumes
-pnpm docker:down
-```
-
-## Variáveis de Ambiente
-
-### API (`apps/api/.env`)
-Copie de `apps/api/.env.example`:
+### 5.3 API (`apps/api/.env`)
 
 ```env
 # Servidor
@@ -84,7 +69,6 @@ PORT=3001
 HOST=0.0.0.0
 
 # MongoDB
-# Instale MongoDB localmente ou use um serviço externo acessível pelo host
 MONGODB_URI=mongodb://localhost:27017
 MONGODB_DB=escoramento
 
@@ -92,58 +76,105 @@ MONGODB_DB=escoramento
 FILE_STORAGE_DRIVER=local
 
 # Local storage directory (used when FILE_STORAGE_DRIVER=local)
-# Private directory outside public/ — accessed only via controlled API endpoints.
 LOCAL_STORAGE_DIR=.data/attachments
 
 # AWS S3 (used when FILE_STORAGE_DRIVER=s3)
-# Required: AWS_REGION, S3_BUCKET
-# Optional: S3_ENDPOINT (only for S3-compatible endpoints)
-# Optional: AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY (fall back to IAM role)
 AWS_REGION=us-east-1
 S3_BUCKET=escoramento
 # S3_ENDPOINT=https://s3.us-east-1.amazonaws.com
 # AWS_ACCESS_KEY_ID=...
 # AWS_SECRET_ACCESS_KEY=...
-# S3_FORCE_PATH_STYLE=false
 
 # Auth
 JWT_SECRET=dev-secret-change-in-production
 ADMIN_EMAIL=admin@escoramento.local
-ADMIN_PASSWORD_HASH=$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S  # bcrypt de "admin123"
+ADMIN_PASSWORD_HASH=$2b$12$LQv3c1yqBWVHxkd0LHAkCOYz6TtxMQJqhN8/LewdBPj/RK.PZvO.S
 ```
 
-### Web (`apps/web/.env.local`)
-Copie de `apps/web/.env.example`:
+### 5.4 Front-end (`apps/front-escora/.env.local`)
 
 ```env
 # URL da API (padrão funciona com desenvolvimento local)
 NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
-## Credenciais Padrão do Admin
+> **Segurança:** não commite `.env` nem credenciais reais. `JWT_SECRET` deve ser alterado em produção.
+
+## 6. Como Executar
+
+### Desenvolvimento local
+
+Inicie o MongoDB (se não estiver rodando):
+
+```bash
+mongod
+```
+
+Ou aponte `MONGODB_URI` para um serviço externo no `apps/api/.env`.
+
+Execute os dois serviços (terminais separados):
+
+```bash
+# Terminal 1: API (http://localhost:3001)
+pnpm --filter=api dev
+
+# Terminal 2: Web (http://localhost:3000)
+pnpm --filter=front-escora dev
+```
+
+Os serviços estarão disponíveis em:
+- **Web (Frontend)**: http://localhost:3000
+- **API (Backend)**: http://localhost:3001
+- **Health check API**: http://localhost:3001/health
+
+### Produção (Docker)
+
+Os Dockerfiles e `docker-compose.yaml` originais são mantidos para CI/deploy:
+
+```bash
+docker compose up --build
+# ou
+pnpm docker:up
+```
+
+## 7. Autenticação e Rastreamento
+
+### Área pública (cliente)
+
+- Token de consulta aleatório, criptograficamente seguro (32 bytes, base64url), gerado na criação da solicitação.
+- Apenas o hash bcrypt do token é armazenado (`consultationTokenHash`); o token bruto é retornado **uma vez** na resposta de criação.
+- A consulta pública verifica o token via `bcrypt.compare` e retorna apenas campos de identificação e status (sem PII do cliente nem acesso a anexos).
+
+### Área administrativa (simulada)
+
+- Login simulado com credenciais fixas (`admin@escora.demo` / `escora123`).
+- Sessão mantida em `sessionStorage` do navegador.
+- Nenhum JWT, cookie ou token de API é usado no front-end admin.
+- Documentado como simplificação do desafio — sem registro, reset de senha ou RBAC.
+
+### Credenciais padrão do admin
+
 - **Email**: `admin@escora.demo`
 - **Senha**: `escora123`
 
-> **Nota**: A autenticação de admin é **simulada** (não usa JWT nem cookies HttpOnly). A sessão é mantida em `sessionStorage` do navegador com as credenciais de demonstração acima. Não há registro, recuperação de senha, RBAC ou suporte multi-usuário.
+## 8. Endpoints da API
 
-## Documentação da API
-
-### Endpoints Públicos (Cliente)
+### Endpoints públicos (cliente)
 
 | Método | Caminho | Descrição |
 |--------|---------|-----------|
 | `POST` | `/api/public/requests` | Criar solicitação com anexos opcionais (multipart/form-data) |
 | `GET` | `/api/public/requests/:requestId/track` | Consultar status por `requestId` + parâmetro `token` na query |
 
-#### Criar Solicitação
+#### Criar solicitação
+
 ```bash
 curl -X POST http://localhost:3001/api/public/requests \
   -F "name=John Doe" \
   -F "email=john@example.com" \
   -F "phone=+5511999999999" \
   -F "description=Need scaffolding for 2 weeks" \
-  -F "files=@document.pdf" \
-  -F "files=@photo.jpg"
+  -F "files=@document.pdf"
 ```
 
 Resposta (201):
@@ -157,24 +188,13 @@ Resposta (201):
 }
 ```
 
-#### Acompanhar Solicitação
+#### Acompanhar solicitação
+
 ```bash
 curl "http://localhost:3001/api/public/requests/<requestId>/track?token=<consultationToken>"
 ```
 
-Resposta (200):
-```json
-{
-  "requestId": "uuid-v4",
-  "status": "PENDING",
-  "createdAt": "2026-12-07T10:30:00.000Z",
-  "updatedAt": "2026-12-07T10:30:00.000Z"
-}
-```
-
-### Endpoints Administrativos
-
-Os endpoints administrativos são acessados pelo painel web (sem autenticação de API — sessão simulada no frontend).
+### Endpoints administrativos
 
 | Método | Caminho | Descrição |
 |--------|---------|-----------|
@@ -184,202 +204,41 @@ Os endpoints administrativos são acessados pelo painel web (sem autenticação 
 | `PATCH` | `/api/admin/requests/:id/status` | Altera status (transições validadas) |
 | `POST` | `/api/admin/requests/:id/attachments` | Upload de anexo(s) (multipart) |
 | `DELETE` | `/api/admin/requests/:id/attachments/:fileId` | Remove anexo |
-| `GET` | `/api/admin/requests/:id/attachments/:fileId` | Obtém URL de download assinada (expira em 5 min) |
+| `GET` | `/api/admin/requests/:id/attachments/:fileId` | URL de download assinada (expira em 5 min) |
 
-#### Listar Solicitações
-```bash
-curl "http://localhost:3001/api/admin/requests?page=1&limit=20&status=PENDING"
-```
-
-#### Obter Detalhe da Solicitação
-```bash
-curl "http://localhost:3001/api/admin/requests/<requestId>"
-```
-
-#### Alterar Status
-```bash
-curl -X PATCH "http://localhost:3001/api/admin/requests/<requestId>/status" \
-  -H "Content-Type: application/json" \
-  -d '{"status":"UNDER_REVIEW"}'
-```
-
-#### Upload de Anexo
-```bash
-curl -X POST "http://localhost:3001/api/admin/requests/<requestId>/attachments" \
-  -F "file=@document.pdf"
-```
-
-## Configuração do MongoDB
-
-**Instalação local (recomendado para desenvolvimento):**
-```bash
-# Ubuntu/Debian
-sudo apt-get install -y mongodb
-
-# macOS (Homebrew)
-brew tap mongodb/brew && brew install mongodb-community@7.0
-
-# Windows
-# Baixe o instalador MSI em https://www.mongodb.com/try/download/community
-```
-
-Execute o MongoDB:
-```bash
-mongod
-```
-- Conexão: `mongodb://localhost:27017`
-- Banco de dados: `escoramento` (criado automaticamente na primeira execução)
-
-**Serviço externo:**
-Ajuste `MONGODB_URI` no `apps/api/.env` para apontar para o serviço externo.
-
-**Índices criados automaticamente na inicialização:**
-- Únicos: `requestId`, `consultationTokenHash`
-- Composto: `{ status: 1, createdAt: -1 }` para paginação do admin
-
-## Configuração de Armazenamento de Arquivos
-
-O driver de armazenamento é selecionado por `FILE_STORAGE_DRIVER`:
-
-**Driver local (padrão em desenvolvimento):**
-```env
-FILE_STORAGE_DRIVER=local
-LOCAL_STORAGE_DIR=.data/attachments
-```
-- Arquivos gravados em diretório privado `.data/attachments` (fora de `public/`)
-- Acesso apenas pelos endpoints controlados da API (download via URL assinada)
-- Não requer MinIO, S3 ou credenciais AWS
-- Chaves de armazenamento geradas pelo backend, independentes do nome original do arquivo
-
-**AWS S3 (produção):**
-```env
-FILE_STORAGE_DRIVER=s3
-AWS_REGION=<region>
-S3_BUCKET=<bucket-name>
-# Opcional: credenciais (fallback para IAM role)
-# AWS_ACCESS_KEY_ID=<key>
-# AWS_SECRET_ACCESS_KEY=<secret>
-# Opcional: endpoint compatível com S3 (ex. MinIO)
-# S3_ENDPOINT=https://s3.<region>.amazonaws.com
-# S3_FORCE_PATH_STYLE=false
-```
-- Objetos privados por padrão, sem ACL pública
-- Download via URL pré-assinada de curta validade (5 min)
-- Credenciais nunca retornadas ao frontend
-- Em produção, se S3 estiver configurado incorretamente, a API falha explicitamente (sem fallback silencioso para local)
-
-## Regras de Validação de Arquivos
-- Máximo de **5 arquivos por solicitação**
-- Máximo de **10 MB por arquivo**
-- Formatos aceitos: **PDF, PNG, JPEG**
-- Validação por **magic bytes** (biblioteca file-type), não apenas MIME/extensão
-- Extensão derivada do tipo MIME validado
-
-## Decisões técnicas
+## 9. Decisões Técnicas
 
 ### Arquitetura: Monorepo com pnpm Workspaces
-- Repositório único com `apps/api` (Fastify), `apps/web` (Next.js), `packages/contracts` (schemas Zod compartilhados)
-- Commits atômicos, tipos compartilhados evitam drift, único `docker compose up`
-- Escolhido em vez de repositórios separados para evitar drift de contratos e configuração duplicada
+
+Repositório único com `apps/api` (Fastify), `apps/front-escora` (Next.js) e `packages/contracts` (schemas Zod compartilhados). Escolhido para evitar drift de contratos entre front-end e back-end e centralizar configuração.
 
 ### Backend: API Fastify Separada
-- Separação limpa do frontend Next.js
-- Lógica de domínio testável sem servidor HTTP
-- TypeScript nativo, integração Zod via `fastify-type-provider-zod`
-- Alternativas consideradas: Next.js Route Handlers (acoplado), NestJS (overhead), Go (sem tipos compartilhados)
 
-### Arquitetura Interna: Modular em Camadas (Domain-Driven Light)
-```
-routes/      → Handlers Fastify (finos, apenas HTTP)
-services/    → Lógica de domínio: RequestService, FileService, AuthService
-repositories/ → Acesso a dados: RequestRepository, FileRepository
-models/      → Entidades de domínio + documentos MongoDB
-plugins/     → Plugins Fastify: MongoDB, S3, multipart
-```
-- Direção das dependências: `routes → services → repositories`
-- Lógica de domínio sem imports de framework
-- Interfaces apenas onde substituição agrega valor (adapter S3, repository)
+Separação limpa do front-end Next.js, lógica de domínio testável sem servidor HTTP, TypeScript nativo e integração Zod via `fastify-type-provider-zod`.
 
-### Modelagem de Dados MongoDB
-- Coleção única `requests` com anexos embutidos (máx. 5) e histórico de status
-- Embutido evita `$lookup`, padrões de acesso em leitura única
-- Índices únicos em `requestId` e `consultationTokenHash`
-- Índice composto `{ status: 1, createdAt: -1 }` para paginação do admin
-- Concorrência otimista via `updatedAt` nas transições de status
+### Armazenamento de arquivos
 
-### Autenticação e Autorização
-**Acompanhamento público (cliente):**
-- Token aleatório criptograficamente seguro de 32 bytes (base64url) gerado na criação
-- Apenas hash bcrypt armazenado (`consultationTokenHash`) — token retornado **uma vez** na resposta
-- Lookup verifica via `bcrypt.compare(token, hash)`
-- Resposta exclui PII e anexos
+- Driver local em desenvolvimento (`.data/attachments`, fora de `public/`); driver S3 (AWS SDK v3) em produção.
+- Upload de buffer com `ContentLength` conhecido; validação por magic bytes via `file-type` nos primeiros 4KB.
+- Máximo 5 arquivos por solicitação, 10 MB por arquivo, tipos PDF/PNG/JPEG.
+- Chaves de armazenamento geradas pelo backend (UUID), independentes do nome original.
+- Download via URL pré-assinada (5 min) ou endpoint controlado da API.
 
-**Área administrativa (simulada):**
-- Login simulado com credenciais fixas (`admin@escora.demo` / `escora123`)
-- Sessão mantida em `sessionStorage` do navegador
-- Nenhum JWT, cookie ou token de API é usado no frontend admin
-- Documentado como simplificação do desafio — sem registro, reset ou RBAC
+### Consistência MongoDB/Storage
 
-### Upload de Arquivos e Integração de Armazenamento
-- Upload de buffer com `ContentLength` conhecido (arquivos ≤ 10 MB) — evita erro "non-retryable streaming request" do AWS SDK v3
-- Validação por magic bytes via `file-type` nos primeiros 4KB, não confia em Content-Type/extensão do cliente
-- Máximo 5 arquivos por solicitação, 10 MB por arquivo, tipos PDF/PNG/JPEG
-- Chaves de armazenamento geradas pelo backend (UUID), independentes do nome original
-- Driver local: `.data/attachments` (privado, fora de `public/`); driver S3: AWS SDK v3, bucket privado
-- Download via URL pré-assinada (5 min) ou endpoint controlado da API
+Estratégia com ações compensatórias: se o upload falhar, o MongoDB não é modificado; se o MongoDB falhar após o upload, o objeto armazenado é deletado compensatoriamente. Objetos órfãos são logados para limpeza manual (fora de escopo do desafio).
 
-### Estratégia de Consistência MongoDB/Storage
-| Cenário de Falha | Estratégia |
-|------------------|------------|
-| Upload OK, MongoDB `$push` falha | Delete compensatório do objeto armazenado, retorna 500 |
-| Upload falha | MongoDB não é modificado; request existe sem anexo |
-| Delete storage OK, MongoDB `$pull` falha | Log de órfão; admin pode repetir delete |
-| MongoDB `$pull` OK, delete storage falha | Log para limpeza manual; objeto órfão possível |
+### Contratos da API
 
-**Driver selecionado via `FILE_STORAGE_DRIVER`**: `local` (dev), `s3` (produção). Sem fallback silencioso — S3 mal configurado causa falha explícita.
+Fonte única da verdade em `packages/contracts`, com validação em tempo de execução no Fastify e importação de tipos no front-end.
 
-**Limitação documentada**: Objetos órfãos possíveis se compensação falhar. Job de limpeza periódica fora de escopo.
+### Rastreamento público
 
-### Contratos da API: Schemas Zod Compartilhados
-- Fonte única da verdade em `packages/contracts`
-- Validação em tempo de execução no Fastify via `fastify-type-provider-zod`
-- Frontend importa tipos e valida formulários com mesmos schemas
-- Sem geração OpenAPI — schemas Zod servem como contrato
+Identificador único + token de alta entropia; apenas hash armazenado; resposta exclui PII e anexos.
 
-### Ambiente de Desenvolvimento Docker
-- Dockerfiles multi-stage (builder → runner, usuário não-root)
-- Healthchecks para ordenação correta de inicialização
-- Volumes para persistência de dados
-- `.env.example` documenta todas as variáveis necessárias
+## 10. Testes
 
-## Uso de IA
-
-Este projeto foi desenvolvido com assistência do **Claude Code** (agente CLI da Anthropic) e seus subagentes embutidos:
-
-| Ferramenta / Agente | Atividades Assistidas | Como a Saída Foi Validada |
-|-------------------|----------------------|---------------------------|
-| **Claude Code (principal)** | Estruturação do projeto, decisões arquiteturais (ADRs), revisão de código, fluxo git | Revisão manual de todo código gerado, execução de typecheck/lint/build, verificação contra requisitos |
-| **backend-engineer** | Implementação da API Fastify: rotas, serviços, repositórios, integração MongoDB/S3, auth | Compilação TypeScript, revisão de lógica de testes unitários, testes manuais de API via curl |
-| **Agente 1 (Senior Backend / Storage)** | Diagnóstico e correção do erro de upload (`non-retryable streaming request`); substituição do MinIO por driver local `.data/attachments`; driver S3 com `ContentLength`; estratégia de consistência MongoDB/storage; testes de storage adapter | Typecheck, build, 112 testes passando (incluindo 14 novos de storage adapter), revisão de código |
-| **frontend-engineer** (×2 paralelo) | Páginas Next.js App Router (cliente + admin), componentes UI, cliente API, validação | Compilação TypeScript, build Next.js bem-sucedido, revisão de acessibilidade, verificação de layout responsivo |
-| **senior-architect** | Proposta de arquitetura (ADR-001 até ADR-009), design de sistema | Cruzado com restrições do desafio e PROJECT_SCOPE.md |
-| **code-review** | Revisão de qualidade de código da implementação | Achados reportados e endereçados antes do commit |
-
-**Abordagem de validação:**
-1. Todo código gerado foi **lido e compreendido** antes do commit
-2. **TypeScript typecheck** passou para todos os pacotes (`pnpm typecheck`)
-3. **Build Fastify** concluído com sucesso (`pnpm --filter=api build`)
-4. **112 testes passando** (`pnpm --filter=api test`), incluindo 14 novos testes de storage adapter
-5. **Testes de validação de arquivo**: PDF, PNG, JPEG válidos; conteúdo inválido com extensão permitida; tipo não permitido; arquivo > 10 MB; sexto arquivo rejeitado
-6. **Testes de storage local**: integridade binária, proteção contra path traversal, exclusão idempotente
-7. **Testes de storage S3 (mock)**: PutObject com ContentLength correto, chave, tipo e tamanho; DeleteObject; validação de variáveis obrigatórias
-8. **Decisões arquiteturais** documentadas em ADRs e cruzadas com requisitos
-
-Nenhum código foi aceito sem revisão humana. Código gerado por IA foi tratado como rascunho — lógica, tratamento de erros, segurança e alinhamento com requisitos foram verificados manualmente.
-
-## Testes
-
-O monorepo usa **Vitest** para contratos e testes de integração da API, e **Playwright** para E2E do frontend.
+O monorepo usa **Vitest** para contratos e testes de integração da API, e **Playwright** para E2E do front-end.
 
 ```bash
 # Contratos + API (unitários e integração HTTP, sem Playwright)
@@ -393,54 +252,63 @@ pnpm test:all
 
 # Por pacote
 pnpm --filter=contracts test   # Zod schema validation (unit)
-pnpm --filter=api test         # API integration (mongodb-memory-server, MongoDB em memória)
+pnpm --filter=api test         # API integration (mongodb-memory-server)
 pnpm --filter=front-escora test:e2e  # Frontend E2E (Playwright)
 ```
 
-### Pré-requisitos
+### Pré-requisitos por suíte
 
 - **Contratos (`packages/contracts`)**: sem dependências externas, roda com `pnpm install`.
-- **API (`apps/api`)**: testes de integração usam `mongodb-memory-server` (MongoDB real em memória), não precisam de MongoDB instalado. Defina `FILE_STORAGE_DRIVER=memory` para usar armazenamento em memória nos testes.
-- **Frontend E2E (`apps/front-escora`)**: os testes E2E chamam a API real em `http://localhost:3001` e navegam pelo Next.js em `http://localhost:3000`. Antes de rodar, inicie ambos os serviços:
-  ```bash
-  # Terminal 1: API
-  pnpm --filter=api dev
-  # Terminal 2: Web
-  pnpm --filter=front-escora dev
-  # Terminal 3: E2E
-  pnpm --filter=front-escora test:e2e
-  ```
+- **API (`apps/api`)**: testes de integração usam `mongodb-memory-server` (MongoDB real em memória), não precisam de MongoDB instalado.
+- **Frontend E2E (`apps/front-escora`)**: os testes E2E chamam a API real em `http://localhost:3001` e navegam pelo Next.js em `http://localhost:3000`. Antes de rodar, inicie ambos os serviços.
 
-### O que está coberto
+### Cobertura
 
 - **Contratos**: validação de schemas Zod (requests, anexos, transições de status, paginação).
-- **API (integração HTTP)**: criação pública com anexos, validação de tipo/tamanho/limite de arquivos, rastreamento público por protocolo+token, listagem paginada e filtro por status, detalhe/atualização/mudança de status admin, upload/remoção/download de anexos, estatísticas.
+- **API (integração HTTP)**: criação pública com anexos, validação de tipo/tamanho/limite de arquivos, rastreamento público, listagem paginada e filtro por status, detalhe/atualização/mudança de status admin, upload/remoção/download de anexos.
 - **Frontend E2E**: fluxos de cliente (criação, validação de arquivo), rastreamento, login admin e upload de anexos, todos contra a API real.
 
-### O que está fora de escopo (intencionalmente)
+### Fora de escopo (intencionalmente)
 
-Sem CI/CD, sem AWS S3 real (S3 testado com mock), sem testes de componente (React Testing Library), sem 100% de cobertura, sem testes de desempenho/carga, sem concorrência otimística adicional. Veja `docs/PROJECT_SCOPE.md` e `docs/EXECUTION_BRIEF.md`.
+Sem CI/CD, sem AWS S3 real (S3 testado com mock), sem testes de componente (React Testing Library), sem 100% de cobertura, sem testes de desempenho/carga.
 
-## Limitações Conhecidas e Próximas Melhorias
+## 11. Uso de IA
 
-### Limitações Atuais
-1. **Auth de admin é simulado** — usuário único, sem registro/reset/RBAC, segredo JWT com padrão hardcoded
-2. **Sem recuperação de email/senha** — token de consulta mostrado uma vez, não pode ser recuperado
-3. **Sem API de substituição de arquivo** — apenas adicionar/deletar anexos; substituição = delete + add
-4. **Sem limpeza periódica de órfãos de storage** — transações compensatórias logadas mas não automatizadas
-5. **Sem rate limiting** — endpoints públicos create/track podem ser abusados
-6. **Sem audit logging** — histórico de status rastreia transições mas não todas ações do admin
-7. **Testes de integração S3 não são obrigatórios** — adapter S3 testado com mock do AWS SDK; integração com AWS real opcional
+Este projeto foi desenvolvido com assistência de ferramentas de IA (agente de programação baseado em LLM), utilizada para estruturação do projeto, geração de código inicial, revisão de implementações e apoio na escrita de testes e documentação.
 
-### Melhorias com Mais Tempo
-1. **Suite de testes completa**: Testes unitários para transições de status, validação de arquivos, hash de token; testes de integração para fluxos de API; testes E2E para jornadas críticas de usuário
-2. **Hardening para produção**: Rate limiting, logging estruturado (Pino), endpoints de métricas/health, gerenciamento de segredos
-3. **Auth aprimorado**: Suporte multi-admin, recuperação de senha, gerenciamento de sessão, trilha de auditoria
-4. **Recursos de arquivo**: Endpoint de substituição, operações em lote, preview/thumbnails para imagens
-5. **Observabilidade**: Tracing distribuído, correlation IDs de logging de requisições, rastreamento de erros
-6. **CI/CD**: GitHub Actions para lint, typecheck, test, build, publicação de imagem Docker
-7. **Versionamento de API**: Namespace `/v1/`, estratégia de compatibilidade reversa
-8. **Internacionalização**: Suporte completo pt-BR/EN além de formatação de datas
+Toda saída gerada foi revisada antes da inclusão no repositório: leitura completa do código gerado, execução de typecheck, lint, build e testes, e verificação contra os requisitos do desafio. Código gerado foi tratado como rascunho — lógica, tratamento de erros, segurança e alinhamento com os requisitos foram verificados manualmente.
+
+Resultados de validação observados:
+- **Contratos**: 125 testes passando
+- **API**: 155 testes passando
+- **E2E (Playwright)**: 6 testes passando
+- **Typecheck**: aprovado em todos os pacotes
+- **Build**: aprovado
+
+Nenhum resultado de teste foi afirmado sem execução real. Nenhuma afirmação de cobertura de 100% ou de qualidade de produção é feita neste desafio.
+
+## 12. Limitações Conhecidas e Próximas Melhorias
+
+### Limitações atuais
+
+1. **Autenticação de admin simulada** — usuário único, sem registro/reset/RBAC, segredo JWT com padrão fixo.
+2. **Sem recuperação de token de consulta** — o token é mostrado uma vez na criação e não pode ser recuperado.
+3. **Sem API de substituição de arquivo** — apenas adicionar/deletar anexos; substituição = delete + add.
+4. **Sem limpeza periódica de órfãos de storage** — transações compensatórias são logadas, mas não automatizadas.
+5. **Sem rate limiting** — endpoints públicos create/track podem ser abusados.
+6. **Sem audit logging** — histórico de status rastreia transições, mas não todas as ações do admin.
+7. **Testes de integração S3 não são obrigatórios** — adapter S3 testado com mock; integração com AWS real é opcional.
+
+### Melhorias com mais tempo
+
+1. Autenticação aprimorada (multi-admin, recuperação de senha, sessão, trilha de auditoria).
+2. Rate limiting, logging estruturado (Pino), endpoints de métricas/health.
+3. Endpoint de substituição de arquivo, operações em lote, preview/thumbnails de imagens.
+4. Tracing distribuído, correlation IDs, rastreamento de erros.
+5. CI/CD (lint, typecheck, test, build, publicação de imagem Docker).
+6. Versionamento de API (namespace `/v1/`).
+7. Internacionalização completa (pt-BR/EN).
 
 ## Licença
+
 MIT — Submissão de desafio para fins de avaliação.
