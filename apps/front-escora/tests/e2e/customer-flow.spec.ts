@@ -35,8 +35,8 @@ test.describe('Customer Flow: Create Request', () => {
     const token = responseBody.consultationToken;
 
     // Store for use in other tests
-    test.info().attach('identifier', { content: identifier });
-    test.info().attach('token', { content: token });
+    test.info().attach('identifier', { body: identifier });
+    test.info().attach('token', { body: token });
   });
 
   test('should validate file types via real backend API', async () => {

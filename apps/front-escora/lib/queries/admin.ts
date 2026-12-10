@@ -249,7 +249,9 @@ export function useAdminLogout(
 
   return useMutation({
     ...options,
-    mutationFn: logout,
+    mutationFn: async () => {
+      logout()
+    },
     onSuccess: () => {
       client.clear()
       ;(options?.onSuccess as any)?.()

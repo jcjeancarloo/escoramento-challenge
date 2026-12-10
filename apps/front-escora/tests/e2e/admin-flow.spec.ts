@@ -27,6 +27,6 @@ test.describe('Admin Flow: Request Management', () => {
     await expect(page.locator('text=Visão Geral')).toBeVisible();
 
     // Confirmation that the admin session is active with real backend data
-    test.info().attach('login', { content: 'success' });
+    test.info().attach('login', { body: 'success' });
   });
 });

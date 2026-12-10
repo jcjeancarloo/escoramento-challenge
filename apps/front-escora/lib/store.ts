@@ -26,6 +26,8 @@ export interface StatusEvent {
 
 export interface Request extends RequestResponse {
   token: string
+  consultationToken: string
+  message: string
   history: StatusEvent[]
 }
 
@@ -38,7 +40,7 @@ interface StoreState {
   createRequest: (input: CreateRequestInput & { attachments: RequestAttachment[] }) => Request
   verifyRequest: (id: string, token: string) => Request | undefined
   getRequest: (id: string) => Request | undefined
-  updateRequest: (id: string, changes: Partial<Pick<Request, 'name' | 'email' | 'phone' | 'description'>>) => void
+  updateRequest: (id: string, changes: Partial<Pick<Request, 'description'>>) => void
   transitionRequest: (id: string, status: RequestStatus) => boolean
   signIn: (email: string, password: string) => boolean
   signOut: () => void
@@ -78,6 +80,7 @@ export const useStore = create<StoreState>()(
 
         const request: Request = {
           requestId: id,
+          protocol: id,
           consultationToken: token,
           status: 'PENDING',
           createdAt: now,

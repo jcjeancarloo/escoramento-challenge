@@ -24,7 +24,7 @@ test.describe('Tracking Flow: Consult Request', () => {
     expect(createBody.consultationToken).toBeTruthy();
 
     // Store identifiers for use in other tests
-    test.info().attach('identifier', { content: identifier });
-    test.info().attach('token', { content: token });
+    test.info().attach('identifier', { body: identifier });
+    test.info().attach('token', { body: token });
   });
 });
