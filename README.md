@@ -4,10 +4,7 @@ Sistema de gerenciamento de solicitações de aluguel de equipamentos. Clientes 
 
 ## Documentos do projeto
 
-- `docs/source/Teste_Tecnico_Escoramento.pdf`: desafio original fornecido para este exercício.
-- `docs/PROJECT_SCOPE.md`: requisitos estruturados extraídos do desafio.
-- `docs/EXECUTION_BRIEF.md`: abordagem de execução e portas de decisão.
-- `docs/architecture/`: design de sistema aprovado e registros de decisões arquiteturais.
+- `docs/architecture/`: decisões arquiteturais (ADRs) da solução.
 
 ## 1. Descrição do Projeto
 
@@ -32,8 +29,6 @@ apps/
 packages/
   contracts/           # Schemas Zod compartilhados (fonte única de contratos)
 docs/
-  PROJECT_SCOPE.md
-  EXECUTION_BRIEF.md
   architecture/        # ADRs e decisões arquiteturais
 ```
 
@@ -274,9 +269,11 @@ Sem CI/CD, sem AWS S3 real (S3 testado com mock), sem testes de componente (Reac
 
 ## 11. Uso de IA
 
-Este projeto foi desenvolvido com assistência de ferramentas de IA (agente de programação baseado em LLM), utilizada para estruturação do projeto, geração de código inicial, revisão de implementações e apoio na escrita de testes e documentação.
+Ferramentas de inteligência artificial foram utilizadas como apoio durante o desenvolvimento.
 
-Toda saída gerada foi revisada antes da inclusão no repositório: leitura completa do código gerado, execução de typecheck, lint, build e testes, e verificação contra os requisitos do desafio. Código gerado foi tratado como rascunho — lógica, tratamento de erros, segurança e alinhamento com os requisitos foram verificados manualmente.
+Claude Code foi utilizado como ferramenta de execução de alterações no código e apoio à implementação de testes, seguindo instruções e decisões definidas pelo desenvolvedor.
+
+O escopo, os requisitos, as decisões arquiteturais e os critérios de aceite foram definidos pelo desenvolvedor. As alterações realizadas com auxílio de IA foram revisadas, e o comportamento da solução foi validado por testes automatizados e execução local.
 
 Resultados de validação observados:
 - **Contratos**: 125 testes passando
