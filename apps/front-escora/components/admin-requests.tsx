@@ -168,7 +168,7 @@ export function AdminRequests() {
                   items.map((request) => (
                     <tr key={request.requestId}>
                       <td className="min-h-[58px] px-[11px] py-[11px] border-b border-border text-[var(--muted-foreground)] vertical-align-middle">
-                        <Link className="request-id inline-flex items-center gap-[5px] text-[var(--accent)] font-mono text-[13px] whitespace-nowrap" href={`/admin/requests/${request.requestId}`}>
+                        <Link className="request-id inline-flex items-center gap-[5px] text-[var(--accent)] font-mono text-[13px] whitespace-nowrap" href={`/admin/requests/${request.protocol}`}>
                           {request.protocol} <ArrowUpRight size={13} />
                         </Link>
                       </td>
@@ -184,8 +184,8 @@ export function AdminRequests() {
                       <td className="min-h-[58px] px-[11px] py-[11px] border-b border-border text-[var(--muted-foreground)] vertical-align-middle">
                         <Link
                           className="row-open w-[25px] h-[25px] grid place-items-center rounded-[4px] text-[var(--muted-foreground)] hover:bg-[var(--surface-raised)] hover:text-[var(--accent)]"
-                          href={`/admin/requests/${request.requestId}`}
-                          aria-label={`Abrir ${request.requestId}`}
+                          href={`/admin/requests/${request.protocol}`}
+                          aria-label={`Abrir ${request.protocol}`}
                         >
                           <ArrowRight size={15} />
                         </Link>

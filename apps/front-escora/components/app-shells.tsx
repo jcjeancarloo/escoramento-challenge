@@ -83,13 +83,6 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 <ClipboardList size={17} /> Solicitações
               </Link>
             </nav>
-            {selectedId && selectedId !== 'requests' && (
-              <div className="sidebar-context mt-[20px] mx-[8px] px-[10px] flex flex-col gap-[7px] border border-border rounded-[6px] bg-[var(--surface)]">
-                <span className="text-[var(--muted-foreground)] text-[var(--font-size-eyebrow)] tracking-[1px] font-[700]">SELECIONADA</span>
-                <strong className="font-mono text-[var(--font-size-label)] overflow-anywhere">{selectedId}</strong>
-                <Link href={`/admin/requests/${selectedId}`} className="text-[var(--accent)] text-[var(--font-size-label)]">Detalhes do pedido</Link>
-              </div>
-            )}
             <div className="sidebar-bottom mt-auto px-[4px] pb-[2px] pt-[14px] flex items-center gap-[9px] border-t border-border">
               <div className="demo-user-avatar w-[29px] h-[29px] flex-none grid place-items-center rounded-[50%] bg-[var(--surface-raised)] text-[var(--accent)] text-[11px] font-[700]">A</div>
               <div className="demo-user-copy min-w-0 flex flex-col gap-[3px] flex-1">

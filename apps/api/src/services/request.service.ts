@@ -71,7 +71,13 @@ export class RequestService {
   }
 
   async getRequestForAdmin(requestId: string): Promise<RequestDocument | null> {
-    return this.repository.findByRequestId(requestId);
+    // Resolve pelo protocolo público (usado nas URLs de detalhes) primeiro,
+    // com fallback para o identificador interno (compatibilidade com chamadas
+    // que ainda usam o requestId/ObjectId).
+    return (
+      (await this.repository.findByProtocol(requestId)) ??
+      (await this.repository.findByRequestId(requestId))
+    );
   }
 
   async listRequests(query: { page: number; limit: number; status?: RequestStatus }) {

@@ -57,7 +57,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
   // Get request detail
   app.get('/requests/:id', {
     schema: {
-      params: z.object({ id: z.string().uuid() }),
+      params: z.object({ id: z.string() }),
       response: { 200: RequestResponseSchema, 401: ErrorResponseSchema, 404: ErrorResponseSchema },
     },
   }, async (request, reply) => {
@@ -66,6 +66,7 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     if (!doc) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found' });
     return {
       requestId: doc.requestId,
+      protocol: doc.protocol,
       status: doc.status,
       customer: doc.customer,
       description: doc.description,
