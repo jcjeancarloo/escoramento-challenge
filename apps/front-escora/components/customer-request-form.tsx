@@ -101,13 +101,6 @@ export function CustomerRequestForm() {
   const onSubmit = async (data: CreateRequestFormData) => {
     setNotice("");
     try {
-      const formData = new FormData();
-      formData.append("name", data.name);
-      formData.append("email", data.email);
-      formData.append("phone", data.phone);
-      formData.append("description", data.description);
-      files.forEach((file) => formData.append("files", file));
-
       const response = await createRequest.mutateAsync({ data, files });
       saveConfirmationCredentials({
         protocol: response.protocol,
