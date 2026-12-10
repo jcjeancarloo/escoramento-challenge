@@ -131,7 +131,7 @@ export function AdminRequests() {
             <table className="requests-table w-full border-collapse text-left text-[13px]">
               <thead>
                 <tr>
-                  <th className="h-[38px] px-[12px] border-b border-border text-[var(--muted-foreground)] text-[11px] tracking-[0.65px] font-[700] whitespace-nowrap">IDENTIFICADOR</th>
+                  <th className="h-[38px] px-[12px] border-b border-border text-[var(--muted-foreground)] text-[11px] tracking-[0.65px] font-[700] whitespace-nowrap">Protocolo</th>
                   <th className="h-[38px] px-[12px] border-b border-border text-[var(--muted-foreground)] text-[11px] tracking-[0.65px] font-[700] whitespace-nowrap">SOLICITANTE</th>
                   <th className="h-[38px] px-[12px] border-b border-border text-[var(--muted-foreground)] text-[11px] tracking-[0.65px] font-[700] whitespace-nowrap">CRIADA</th>
                   <th className="h-[38px] px-[12px] border-b border-border text-[var(--muted-foreground)] text-[11px] tracking-[0.65px] font-[700] whitespace-nowrap">STATUS</th>
@@ -169,7 +169,7 @@ export function AdminRequests() {
                     <tr key={request.requestId}>
                       <td className="min-h-[58px] px-[11px] py-[11px] border-b border-border text-[var(--muted-foreground)] vertical-align-middle">
                         <Link className="request-id inline-flex items-center gap-[5px] text-[var(--accent)] font-mono text-[13px] whitespace-nowrap" href={`/admin/requests/${request.requestId}`}>
-                          {request.requestId} <ArrowUpRight size={13} />
+                          {request.protocol} <ArrowUpRight size={13} />
                         </Link>
                       </td>
                       <td className="min-h-[58px] px-[11px] py-[11px] border-b border-border text-[var(--muted-foreground)] vertical-align-middle">

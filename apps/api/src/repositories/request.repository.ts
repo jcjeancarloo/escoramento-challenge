@@ -67,7 +67,19 @@ export class RequestRepository {
 
     const [items, total] = await Promise.all([
       this.collection
-        .find(filter, { projection: { _id: 0, requestId: 1, status: 1, 'customer.name': 1, 'customer.email': 1, createdAt: 1, updatedAt: 1, attachments: 1 } })
+        .find(filter, {
+          projection: {
+            _id: 0,
+            requestId: 1,
+            protocol: 1,
+            status: 1,
+            'customer.name': 1,
+            'customer.email': 1,
+            createdAt: 1,
+            updatedAt: 1,
+            attachments: 1,
+          },
+        })
         .sort(sort)
         .skip(skip)
         .limit(query.limit)
@@ -77,6 +89,7 @@ export class RequestRepository {
 
     const listItems: RequestListItem[] = items.map(doc => ({
       requestId: doc.requestId,
+      protocol: doc.protocol,
       status: doc.status,
       customerName: doc.customer.name,
       customerEmail: doc.customer.email,

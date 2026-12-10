@@ -31,6 +31,7 @@ export const RequestResponseSchema = z.object({
 });
 export const RequestListItemSchema = z.object({
     requestId: z.string().uuid(),
+    protocol: z.string(),
     status: StatusEnum,
     customerName: z.string(),
     customerEmail: z.string().email(),
