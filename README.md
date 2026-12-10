@@ -382,13 +382,19 @@ Nenhum código foi aceito sem revisão humana. Código gerado por IA foi tratado
 O monorepo usa **Vitest** para contratos e testes de integração da API, e **Playwright** para E2E do frontend.
 
 ```bash
-# Roda todos os testes (contratos + API + frontend E2E)
+# Contratos + API (unitários e integração HTTP, sem Playwright)
 pnpm test
+
+# Apenas Playwright E2E (requer API em localhost:3001 e Next.js em localhost:3000)
+pnpm test:e2e
+
+# Todas as suítes, incluindo E2E
+pnpm test:all
 
 # Por pacote
 pnpm --filter=contracts test   # Zod schema validation (unit)
-pnpm --filter=api test         # API integration (mongodb-memory-server, real MongoDB in-memory)
-pnpm --filter=front-escora test # Frontend E2E (Playwright)
+pnpm --filter=api test         # API integration (mongodb-memory-server, MongoDB em memória)
+pnpm --filter=front-escora test:e2e  # Frontend E2E (Playwright)
 ```
 
 ### Pré-requisitos
@@ -402,7 +408,7 @@ pnpm --filter=front-escora test # Frontend E2E (Playwright)
   # Terminal 2: Web
   pnpm --filter=front-escora dev
   # Terminal 3: E2E
-  pnpm --filter=front-escora test
+  pnpm --filter=front-escora test:e2e
   ```
 
 ### O que está coberto

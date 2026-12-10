@@ -65,8 +65,8 @@ test.describe('Customer Flow: Create Request', () => {
   test('should validate file size via real backend API', async () => {
     const apiBaseUrl = 'http://localhost:3001/api/public';
 
-    // Create a small file to verify upload mechanism works
-    const smallContent = Buffer.alloc(1024, 'x'); // 1KB
+    // Create a small file with invalid PDF content (magic bytes validation rejects it)
+    const smallContent = Buffer.alloc(1024, 'x'); // 1KB of non-PDF bytes
     const formDataSmall = new FormData();
     formDataSmall.append('name', 'Small File Test');
     formDataSmall.append('email', 'small@test.com');
@@ -79,9 +79,9 @@ test.describe('Customer Flow: Create Request', () => {
       body: formDataSmall,
     });
 
-    // Verify API accepts the file upload
-    expect(response.status).toBe(201);
+    // File with invalid magic bytes is rejected by content validation
+    expect(response.status).toBe(400);
     const body = await response.json();
-    expect(body.requestId).toBeDefined();
+    expect(body.message).toBeDefined();
   });
 });

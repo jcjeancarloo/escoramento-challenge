@@ -7,7 +7,9 @@
     "build": "pnpm --filter=contracts build && pnpm --filter=api build && pnpm --filter=front-escora build",
     "lint": "pnpm --filter=contracts lint && pnpm --filter=api lint && pnpm --filter=front-escora lint",
     "typecheck": "pnpm --filter=contracts typecheck && pnpm --filter=api typecheck && pnpm --filter=front-escora typecheck",
-    "test": "pnpm --filter=contracts test && pnpm --filter=api test && pnpm --filter=front-escora test",
+    "test": "pnpm --filter=contracts test && pnpm --filter=api test",
+    "test:e2e": "pnpm --filter=front-escora test:e2e",
+    "test:all": "pnpm --filter=contracts test && pnpm --filter=api test && pnpm --filter=front-escora test:e2e",
     "docker:up": "docker compose up --build",
     "docker:down": "docker compose down -v",
     "db:seed": "pnpm --filter=api db:seed"
