@@ -8,7 +8,7 @@ import { publicRoutes } from './routes/public.routes.js';
 import { adminRoutes } from './routes/admin.routes.js';
 import { RequestRepository } from './repositories/request.repository.js';
 import { RequestService } from './services/request.service.js';
-import { S3StorageAdapter, InMemoryStorageAdapter, StorageAdapter } from './plugins/storage.adapter.js';
+import { S3StorageAdapter, LocalStorageAdapter, InMemoryStorageAdapter, StorageAdapter } from './plugins/storage.adapter.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
@@ -73,8 +73,18 @@ export async function buildApp(): Promise<FastifyInstance> {
   await requestRepo.createIndexes();
 
   // Storage adapter
-  const useMockStorage = process.env['USE_MOCK_STORAGE'] === 'true';
-  const storage = useMockStorage ? new InMemoryStorageAdapter() : new S3StorageAdapter();
+  const storageDriver = process.env['FILE_STORAGE_DRIVER'] ?? 'local';
+  let storage: StorageAdapter;
+  if (storageDriver === 's3') {
+    // Fail explicitly if S3 is misconfigured — no silent fallback to local.
+    storage = new S3StorageAdapter();
+  } else if (storageDriver === 'local') {
+    storage = new LocalStorageAdapter();
+  } else if (storageDriver === 'memory') {
+    storage = new InMemoryStorageAdapter();
+  } else {
+    throw new Error(`Invalid FILE_STORAGE_DRIVER: ${storageDriver}. Use 'local', 's3', or 'memory'.`);
+  }
   app.storage = storage;
 
   // Services

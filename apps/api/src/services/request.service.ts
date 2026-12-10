@@ -5,7 +5,6 @@ import { isValidTransition } from '../models/request.js';
 import { StorageAdapter } from '../plugins/storage.adapter.js';
 import { randomUUID } from 'crypto';
 import bcrypt from 'bcryptjs';
-import { Readable } from 'stream';
 import { generateProtocol } from '../repositories/request.repository.js';
 
 export interface CreateRequestInput {
@@ -61,7 +60,11 @@ export class RequestService {
   }
 
   async getRequestForTracking(protocol: string, token: string): Promise<RequestDocument | null> {
-    const doc = await this.repository.findByProtocol(protocol);
+    // Look up by protocol (primary) with fallback to requestId for compatibility
+    // with callers that pass the internal request identifier.
+    const doc =
+      (await this.repository.findByProtocol(protocol)) ??
+      (await this.repository.findByRequestId(protocol));
     if (!doc) return null;
 
     const valid = await bcrypt.compare(token, doc.consultationTokenHash);
@@ -135,8 +138,9 @@ export class RequestService {
     const ext = this.getExtensionFromMime(file.mimeType);
     const s3Key = `requests/${requestId}/${fileId}.${ext}`;
 
-    const stream = Readable.from(file.buffer);
-    await this.storage.upload(s3Key, stream, file.mimeType);
+    // Upload to storage first, then persist metadata.
+    // Buffer is passed directly with ContentLength known (set by S3 adapter).
+    await this.storage.upload(s3Key, file.buffer, file.mimeType, file.size);
 
     const attachment: Attachment = {
       fileId,
@@ -146,10 +150,29 @@ export class RequestService {
       uploadedAt: new Date().toISOString(),
     };
 
-    const updated = await this.repository.addAttachment(requestId, attachment);
-    if (!updated) {
-      await this.storage.delete(s3Key);
-      throw new Error('Failed to add attachment');
+    try {
+      const updated = await this.repository.addAttachment(requestId, attachment);
+      if (!updated) {
+        // MongoDB persisted nothing — compensate by deleting the storage object.
+        try {
+          await this.storage.delete(s3Key);
+        } catch (delErr) {
+          // Log and continue; orphan will need manual cleanup.
+          console.warn(`Compensating delete failed for ${s3Key}:`, delErr);
+        }
+        throw new Error('Failed to add attachment');
+      }
+    } catch (err) {
+      // If the error is not from our own throw above (e.g. DB error),
+      // still attempt compensating delete.
+      if (!(err instanceof Error && err.message === 'Failed to add attachment')) {
+        try {
+          await this.storage.delete(s3Key);
+        } catch (delErr) {
+          console.warn(`Compensating delete failed for ${s3Key}:`, delErr);
+        }
+      }
+      throw err;
     }
 
     return attachment;
@@ -165,8 +188,24 @@ export class RequestService {
     const ext = this.getExtensionFromMime(attachment.mimeType);
     const s3Key = `requests/${requestId}/${fileId}.${ext}`;
 
+    // Remove from storage first, then metadata. If storage delete fails,
+    // we still remove metadata and log for orphan cleanup (S3 object remains).
+    let storageDeleted = false;
+    try {
+      await this.storage.delete(s3Key);
+      storageDeleted = true;
+    } catch (err) {
+      // Log but continue — metadata removal proceeds; orphan S3 object possible.
+      console.warn(`Storage delete failed for ${s3Key}:`, err);
+    }
+
     const updated = await this.repository.removeAttachment(requestId, fileId);
     if (!updated) {
+      // MongoDB remove failed. If storage was deleted, we cannot re-upload
+      // (stream consumed) — log for manual reconciliation.
+      if (storageDeleted) {
+        console.warn(`Metadata remove failed for ${s3Key}; S3 object already deleted. Manual reconciliation needed.`);
+      }
       throw new Error('Failed to remove attachment');
     }
 

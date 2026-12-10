@@ -136,10 +136,9 @@ describe('RequestService Integration Tests', () => {
       const reqWithoutAttachment = await service.getRequestForAdmin(requestId);
       expect(reqWithoutAttachment?.attachments).toHaveLength(0);
 
-      // Note: Current implementation does not delete from storage on removeAttachment
-      // The file remains in storage (compensation pattern would be handled at a higher level)
+      // File is removed from local storage on attachment removal
       const fileExists = await storage.exists(removed!.s3Key);
-      expect(fileExists).toBe(true);
+      expect(fileExists).toBe(false);
     });
   });
 

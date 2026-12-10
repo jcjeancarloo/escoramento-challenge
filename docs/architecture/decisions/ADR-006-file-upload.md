@@ -1,59 +1,85 @@
-# ADR-006: File Upload & S3 Integration
+# ADR-006: File Upload & Storage Integration
 
-- **Status:** Proposed
-- **Date:** 2026-12-07
+- **Status:** Approved
+- **Date:** 2026-12-10
 
 ## Requirements
 - Max 5 files/request, 10MB/file, PDF/PNG/JPEG
 - Validate content (magic bytes), not just MIME/extension
-- Private S3 objects, controlled access via signed URLs
-- Local mock: MinIO (S3-compatible)
-- Consistency strategy for MongoDB/S3 failures
+- Private storage objects, controlled access via signed URLs
+- Local filesystem storage for development (no MinIO required)
+- AWS S3 integration for production
+- Consistency strategy for MongoDB/storage failures
+
+## Root Cause of Upload Error
+The error `An error was encountered in a non-retryable streaming request` was caused by `S3StorageAdapter.upload()` passing a Node.js `Readable` stream as `Body` to `PutObjectCommand` without `ContentLength`. When S3 returned any error (unreachable endpoint, missing bucket, bad credentials), AWS SDK v3 attempted to retry but could not rewind the stream, producing the non-retryable error. Contributing factors: `S3_ENDPOINT=http://minio:9000` unreachable from host, bucket never created, and generic catch blocks masking the original error with HTTP 500.
+
+## Storage Driver Selection
+Selected via `FILE_STORAGE_DRIVER` environment variable:
+- `local` (development default): writes to `.data/attachments` (private, outside `public/`)
+- `s3` (production): AWS SDK v3 `S3Client`, `S3_BUCKET` and `AWS_REGION` required, no silent fallback
+- `memory` (tests only): in-memory fake
+
+No MinIO in development. MinIO removed from `docker-compose.yaml`.
 
 ## Upload Flow
 ```
-Client → POST /api/admin/requests/:id/attachments (multipart/form-data)
-  → Validate: count ≤ 5, each ≤ 10MB, magic bytes match PDF/PNG/JPEG
-  → Generate s3Key: `requests/{requestId}/{fileId}.{ext}`
-  → Upload to S3 (streaming, no full buffer in memory)
-  → On success: append attachment metadata to request document (atomic $push)
-  → Return attachment metadata (no S3 key exposed)
+Client → POST /api/public/requests (multipart/form-data)
+  → Validate all files upfront: count ≤ 5, each ≤ 10MB, magic bytes match PDF/PNG/JPEG
+  → Create request in MongoDB (PENDING, with consultation token)
+  → For each file: upload to storage with ContentLength, then persist attachment metadata
+  → On storage success + MongoDB failure: compensating delete of storage object
+  → Return attachment metadata (no storage key exposed)
 ```
 
 ## Validation
-- **Size:** Fastify `multipart` limit (10MB), plus per-part check
+- **Size:** Fastify `multipart` limit (10MB), plus per-part check in `validateFile()`
 - **Type:** `file-type` library on first 4KB buffer — checks magic bytes
 - **Allowed MIME:** `application/pdf`, `image/png`, `image/jpeg`
 - **Extension:** Derived from validated MIME, not user filename
+- **Content:** Magic bytes verified against expected signatures (PDF: `%PDF`, PNG: `89 50 4E 47...`, JPEG: `FF D8 FF`)
 
 ## Access (Download/View)
 - `GET /api/admin/requests/:id/attachments/:fileId` → returns signed URL (5 min expiry)
 - `GET /api/public/requests/:requestId/attachments/:fileId?token=:token` → **NOT ALLOWED** (public tracking excludes attachments per requirements)
 - Admin only for document access
 
-## S3 Adapter (Port)
+## Storage Adapter Interface
 ```typescript
 interface StorageAdapter {
-  upload(key: string, stream: Readable, contentType: string): Promise<void>;
+  upload(key: string, data: Buffer | Readable, contentType: string, contentLength?: number): Promise<void>;
   delete(key: string): Promise<void>;
   getSignedUrl(key: string, expirySeconds: number): Promise<string>;
 }
 ```
-- **Production:** `@aws-sdk/client-s3` + `@aws-sdk/s3-request-presigner`
-- **Local/Tests:** MinIO (same SDK, different endpoint/credentials)
-- **Unit tests:** In-memory fake adapter
 
-## MongoDB/S3 Consistency Strategy
+### LocalStorageAdapter (development default)
+- Writes to `LOCAL_STORAGE_DIR` (default: `.data/attachments`)
+- Creates directory on first upload
+- Path traversal protection: resolves key under storage dir, rejects anything outside
+- Unique keys independent of original filename; original name preserved in metadata only
+- Idempotent delete (ENOENT is not an error)
+- Binary content integrity preserved
+
+### S3StorageAdapter (production)
+- `@aws-sdk/client-s3` SDK v3
+- Files ≤ 10 MB uploaded as Buffer with known `ContentLength` — avoids "non-retryable streaming request"
+- Streaming (Readable without ContentLength) supported for larger payloads
+- Private bucket, no public ACL
+- Credentials via env vars or IAM role; `S3_ENDPOINT` optional for S3-compatible endpoints
+- Throws explicitly if `AWS_REGION` or `S3_BUCKET` missing — no silent fallback to local
+
+## MongoDB/Storage Consistency Strategy
 | Failure Scenario | Strategy |
 |------------------|----------|
-| S3 upload succeeds, MongoDB `$push` fails | **Compensating delete:** catch error, delete S3 object, return 500. Log orphan risk. |
-| MongoDB `$push` succeeds, S3 upload fails | **Impossible:** S3 upload happens first. If S3 fails, MongoDB not modified. |
-| S3 delete succeeds, MongoDB `$pull` fails | **Compensating re-upload not possible** (stream consumed). Log orphan, alert. Admin can retry delete. |
-| MongoDB `$pull` succeeds, S3 delete fails | **Retry:** catch error, re-add metadata to MongoDB (compensating), return 500. Log for manual cleanup. |
+| Storage upload OK, MongoDB `$push` fails | Compensating delete of storage object, return 500 |
+| Storage upload fails | MongoDB not modified; request exists without attachment |
+| Storage delete OK, MongoDB `$pull` fails | Log orphan; admin can retry delete |
+| MongoDB `$pull` OK, storage delete fails | Log for manual cleanup; orphan object possible |
 
-**Documented limitation:** Orphaned S3 objects possible if compensation fails. Periodic cleanup job out of scope. Acceptable for challenge.
+**No distributed transaction.** Compensating actions with logged orphan risk.
 
-## Validation
-- Unit tests for file-type detection with malicious files (PDF with PNG header, etc.)
-- Integration tests for upload flow with MinIO
-- E2E test for admin upload → list → download → delete
+## Validation Tests
+- Unit tests for file-type detection (valid/invalid PDF, PNG, JPEG)
+- Unit tests for storage adapters (local binary integrity, S3 mock with ContentLength)
+- Integration tests for full upload → metadata → download → delete flow

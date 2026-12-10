@@ -62,21 +62,40 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       throw err;
     }
 
+    // Validate all files upfront (before creating request) so invalid uploads
+    // never leave a partial request in MongoDB.
+    const validatedFiles: Array<{ originalName: string; mimeType: string; size: number; buffer: Buffer }> = [];
+    for (const file of uploadedFiles) {
+      const buffer = await file.toBuffer();
+      try {
+        const validated = await validateFile({
+          originalName: file.filename,
+          buffer,
+          size: buffer.length,
+        });
+        validatedFiles.push(validated);
+      } catch (err) {
+        if (err instanceof FileValidationError) {
+          return reply.code(400).send({
+            statusCode: 400,
+            error: 'Bad Request',
+            message: err.message,
+          });
+        }
+        throw err;
+      }
+    }
+
     // Create request first (without attachments) to get requestId
     const { request: createdRequest, consultationToken } = await requestService.createRequest({
       ...input,
       attachments: [],
     });
 
-    // Upload files and add as attachments
-    for (const file of uploadedFiles) {
+    // Upload files and add as attachments sequentially (avoid holding all buffers
+    // in memory at once — each buffer is released after addAttachment returns).
+    for (const validated of validatedFiles) {
       try {
-        const buffer = await file.toBuffer();
-        const validated = await validateFile({
-          originalName: file.filename,
-          buffer,
-          size: buffer.length,
-        });
         await requestService.addAttachment(createdRequest.requestId, {
           originalName: validated.originalName,
           mimeType: validated.mimeType,
@@ -91,7 +110,12 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
             message: err.message,
           });
         }
-        throw err;
+        // Storage or persistence failure — do not mask with generic 500.
+        return reply.code(500).send({
+          statusCode: 500,
+          error: 'Internal Server Error',
+          message: err instanceof Error ? err.message : 'Failed to store attachment',
+        });
       }
     }
 

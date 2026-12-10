@@ -7,6 +7,7 @@ export function createMockRepository() {
   return {
     insert: vi.fn(),
     findByRequestId: vi.fn(),
+    findByProtocol: vi.fn(),
     findByRequestIdAndTokenHash: vi.fn(),
     findById: vi.fn(),
     findPaginated: vi.fn(),
@@ -159,7 +160,8 @@ export function setupTestEnv() {
   process.env['JWT_SECRET'] = 'test-secret-key-for-testing-only';
   process.env['ADMIN_EMAIL'] = 'admin@test.local';
   process.env['ADMIN_PASSWORD_HASH'] = '$2a$12$testhash'; // bcrypt hash of 'admin123'
-  process.env['USE_MOCK_STORAGE'] = 'true';
+  process.env['FILE_STORAGE_DRIVER'] = 'local';
+  process.env['LOCAL_STORAGE_DIR'] = '/tmp/escoramento-test-attachments';
   process.env['MONGODB_URI'] = 'mongodb://localhost:27017';
   process.env['MONGODB_DB'] = 'escoramento_test';
 }
