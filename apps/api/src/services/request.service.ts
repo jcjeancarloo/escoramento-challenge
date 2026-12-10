@@ -3,7 +3,9 @@ import { RequestDocument } from '../models/request.js';
 import { RequestStatus, Attachment, StatusTransition } from '@escoramento/contracts';
 import { isValidTransition } from '../models/request.js';
 import { StorageAdapter } from '../plugins/storage.adapter.js';
+import { validateFile } from '../services/file.service.js';
 import { randomUUID } from 'crypto';
+import { Readable } from 'stream';
 import bcrypt from 'bcryptjs';
 import { generateProtocol } from '../repositories/request.repository.js';
 
@@ -134,19 +136,28 @@ export class RequestService {
       throw new Error('Maximum of 5 attachments per request');
     }
 
+    // Validate file size, MIME type, and magic bytes before any storage write.
+    // This keeps the service layer as the single validation point for both
+    // the public create flow and the admin upload flow.
+    const validated = await validateFile({
+      originalName: file.originalName,
+      buffer: file.buffer,
+      size: file.size,
+    });
+
     const fileId = randomUUID();
-    const ext = this.getExtensionFromMime(file.mimeType);
+    const ext = this.getExtensionFromMime(validated.mimeType);
     const s3Key = `requests/${requestId}/${fileId}.${ext}`;
 
     // Upload to storage first, then persist metadata.
     // Buffer is passed directly with ContentLength known (set by S3 adapter).
-    await this.storage.upload(s3Key, file.buffer, file.mimeType, file.size);
+    await this.storage.upload(s3Key, validated.buffer, validated.mimeType, validated.size);
 
     const attachment: Attachment = {
       fileId,
-      originalName: file.originalName,
-      mimeType: file.mimeType as Attachment['mimeType'],
-      size: file.size,
+      originalName: validated.originalName,
+      mimeType: validated.mimeType as Attachment['mimeType'],
+      size: validated.size,
       uploadedAt: new Date().toISOString(),
     };
 
@@ -223,6 +234,30 @@ export class RequestService {
     const s3Key = `requests/${requestId}/${fileId}.${ext}`;
 
     return this.storage.getSignedUrl(s3Key, 300);
+  }
+
+  async downloadAttachment(
+    requestId: string,
+    fileId: string
+  ): Promise<{ stream: Readable; contentType: string; size: number; originalName: string } | null> {
+    const doc = await this.repository.findByRequestId(requestId);
+    if (!doc) return null;
+
+    const attachment = doc.attachments.find(a => a.fileId === fileId);
+    if (!attachment) return null;
+
+    const ext = this.getExtensionFromMime(attachment.mimeType);
+    const s3Key = `requests/${requestId}/${fileId}.${ext}`;
+
+    const result = await this.storage.download(s3Key);
+    if (!result) return null;
+
+    return {
+      stream: result.stream,
+      contentType: result.contentType,
+      size: result.size,
+      originalName: attachment.originalName,
+    };
   }
 
   private getExtensionFromMime(mimeType: string): string {

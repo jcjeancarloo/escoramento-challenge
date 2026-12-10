@@ -9,6 +9,7 @@ export interface StorageAdapter {
   upload(key: string, data: Buffer | Readable, contentType: string, contentLength?: number): Promise<void>;
   delete(key: string): Promise<void>;
   getSignedUrl(key: string, expirySeconds: number): Promise<string>;
+  download(key: string): Promise<{ stream: Readable; contentType: string; size: number } | null>;
 }
 
 /* ------------------------------------------------------------------ */
@@ -69,6 +70,27 @@ export class S3StorageAdapter implements StorageAdapter {
       Key: key,
     });
     return getSignedUrl(this.client, command, { expiresIn: expirySeconds });
+  }
+
+  async download(key: string): Promise<{ stream: Readable; contentType: string; size: number } | null> {
+    const command = new GetObjectCommand({
+      Bucket: this.bucket,
+      Key: key,
+    });
+    try {
+      const response = await this.client.send(command);
+      const contentType = response.ContentType ?? 'application/octet-stream';
+      const size = response.ContentLength ?? 0;
+      const stream = response.Body as Readable;
+      return { stream, contentType, size };
+    } catch (err: unknown) {
+      const e = err as { name?: string; code?: string };
+      // NoSuchKey or NotFound means the object does not exist.
+      if (e.name === 'NotFound' || e.code === 'NoSuchKey') {
+        return null;
+      }
+      throw err;
+    }
   }
 }
 
@@ -152,6 +174,22 @@ export class LocalStorageAdapter implements StorageAdapter {
     return `http://localhost:${process.env['PORT'] ?? 3001}/storage/${key}?expires=${expirySeconds}`;
   }
 
+  async download(key: string): Promise<{ stream: Readable; contentType: string; size: number } | null> {
+    const filePath = this.safeKeyPath(key);
+    try {
+      const stat = statSync(filePath);
+      const stream = createReadStream(filePath);
+      const contentType = 'application/octet-stream';
+      return { stream, contentType, size: stat.size };
+    } catch (err: unknown) {
+      const e = err as NodeJS.ErrnoException;
+      if (e.code === 'ENOENT') {
+        return null;
+      }
+      throw err;
+    }
+  }
+
   async exists(key: string): Promise<boolean> {
     const filePath = this.safeKeyPath(key);
     try {
@@ -203,6 +241,15 @@ export class InMemoryStorageAdapter implements StorageAdapter {
 
   async getSignedUrl(key: string, expirySeconds: number): Promise<string> {
     return `http://localhost:3001/storage/${key}?expires=${expirySeconds}`;
+  }
+
+  async download(key: string): Promise<{ stream: Readable; contentType: string; size: number } | null> {
+    const entry = this.store.get(key);
+    if (!entry) {
+      return null;
+    }
+    const stream = Readable.from(entry.data);
+    return { stream, contentType: entry.contentType, size: entry.data.length };
   }
 
   async exists(key: string): Promise<boolean> {

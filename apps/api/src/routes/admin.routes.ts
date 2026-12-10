@@ -5,7 +5,6 @@ import {
   UpdateRequestSchema,
   StatusChangeSchema,
   UploadAttachmentResponseSchema,
-  SignedUrlResponseSchema,
   ErrorResponseSchema,
   PaginationQuerySchema,
   PaginationQuery,
@@ -190,16 +189,26 @@ export const adminRoutes: FastifyPluginAsync = async (app) => {
     return { message: 'Attachment deleted' };
   });
 
-  // Get signed download URL
+  // Download attachment (streams file content directly — coherent for local and S3)
   app.get('/requests/:id/attachments/:fileId', {
     schema: {
       params: z.object({ id: z.string().uuid(), fileId: z.string().uuid() }),
-      response: { 200: SignedUrlResponseSchema, 401: ErrorResponseSchema, 404: ErrorResponseSchema },
+      response: {
+        401: ErrorResponseSchema,
+        404: ErrorResponseSchema,
+      },
     },
   }, async (request, reply) => {
     const params = request.params as { id: string; fileId: string };
-    const url = await requestService.getSignedDownloadUrl(params.id, params.fileId);
-    if (!url) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Attachment not found' });
-    return { url, expiresIn: 300 };
+    const file = await requestService.downloadAttachment(params.id, params.fileId);
+    if (!file) return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Attachment not found' });
+
+    // Safe Content-Disposition: quote the filename and fall back to octet-stream if unsafe.
+    const safeName = file.originalName.replace(/["\\]/g, '');
+    reply
+      .type(file.contentType)
+      .header('Content-Disposition', `attachment; filename="${safeName}"`)
+      .header('Content-Length', String(file.size));
+    return reply.send(file.stream);
   });
 };
