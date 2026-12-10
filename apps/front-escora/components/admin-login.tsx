@@ -2,43 +2,35 @@
 
 import { useState, type FormEvent } from 'react'
 import { useRouter } from 'next/navigation'
-import { useForm } from 'react-hook-form'
-import { zodResolver } from '@hookform/resolvers/zod'
 import { Eye, EyeOff, LockKeyhole, LogIn } from 'lucide-react'
 import Link from 'next/link'
-import { useAdminLogin } from '@/lib/queries/admin'
-import { adminLoginSchema } from '@/lib/validations'
-import type { AdminLoginFormData } from '@/lib/validations'
+import { useAdminSession } from '@/components/providers/admin-session-provider'
 
 export function AdminLogin() {
   const router = useRouter()
-  const { mutateAsync: login, isPending, error } = useAdminLogin()
+  const { login } = useAdminSession()
   const [showPassword, setShowPassword] = useState(false)
-
-  const {
-    register,
-    handleSubmit,
-    formState: { errors },
-  } = useForm<AdminLoginFormData>({
-    resolver: zodResolver(adminLoginSchema),
-    mode: 'onChange',
-  })
+  const [email, setEmail] = useState('')
+  const [password, setPassword] = useState('')
+  const [isPending, setIsPending] = useState(false)
+  const [error, setError] = useState('')
 
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
-    handleSubmit(async (data) => {
-      try {
-        await login(data)
-        router.push('/admin/requests')
-      } catch {
-        // login error surfaced via mutation `error`
-      }
-    })(event)
-  }
+    setError('')
+    setIsPending(true)
 
-  const rootError =
-    error?.message ??
-    (errors as unknown as { root?: { message?: string } }).root?.message
+    // Simulate a brief network delay for realism
+    setTimeout(() => {
+      const ok = login(email, password)
+      setIsPending(false)
+      if (ok) {
+        router.push('/admin/requests')
+      } else {
+        setError('Credenciais inválidas. Use admin@escora.demo / escora123.')
+      }
+    }, 600)
+  }
 
   return (
     <div className="admin-login-wrap max-w-[470px] mx-auto px-0 pt-[38px] pb-[24px] px-[27px] bg-card border border-border rounded-[8px] w-[min(470px,100%)]">
@@ -50,24 +42,21 @@ export function AdminLogin() {
           <span>E-mail</span>
           <input
             type="email"
-            {...register('email')}
+            value={email}
+            onChange={(event) => setEmail(event.target.value)}
             autoComplete="username"
             required
             placeholder="admin@escora.demo"
             className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[11px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
           />
-          {errors.email && (
-            <small role="alert" className="inline-flex items-center gap-[4px] text-[var(--danger)] text-[12px] font-[500]">
-              {errors.email.message}
-            </small>
-          )}
         </label>
         <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0">
           <span>Senha</span>
           <span className="password-wrap relative flex">
             <input
               type={showPassword ? 'text' : 'password'}
-              {...register('password')}
+              value={password}
+              onChange={(event) => setPassword(event.target.value)}
               autoComplete="current-password"
               required
               placeholder="Sua senha"
@@ -82,15 +71,10 @@ export function AdminLogin() {
               {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
             </button>
           </span>
-          {errors.password && (
-            <small role="alert" className="inline-flex items-center gap-[4px] text-[var(--danger)] text-[12px] font-[500]">
-              {errors.password.message}
-            </small>
-          )}
         </label>
-        {rootError && (
+        {error && (
           <div className="form-alert mt-[14px] px-[10px] py-[10px] inline-flex items-center gap-[4px] border border-[color-mix(in_srgb,var(--danger)_38%,transparent)] rounded-[5px] bg-[color-mix(in_srgb,var(--danger)_8%,var(--surface))] text-[var(--danger)] text-[13px] leading-[1.5] items-start gap-[8px]" role="alert">
-            {rootError}
+            {error}
           </div>
         )}
         <div className="demo-credentials px-[11px] py-[12px] flex flex-col gap-[4px] border border-[var(--border)] dashed rounded-[5px] text-[var(--muted-foreground)] text-[9px]">

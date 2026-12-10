@@ -8,16 +8,13 @@ import { publicRoutes } from './routes/public.routes.js';
 import { adminRoutes } from './routes/admin.routes.js';
 import { RequestRepository } from './repositories/request.repository.js';
 import { RequestService } from './services/request.service.js';
-import { AuthService } from './services/auth.service.js';
 import { S3StorageAdapter, InMemoryStorageAdapter, StorageAdapter } from './plugins/storage.adapter.js';
 
 declare module 'fastify' {
   interface FastifyRequest {
-    admin?: { sub: string; email: string };
   }
   interface FastifyInstance {
     requestService: RequestService;
-    authService: AuthService;
     storage: StorageAdapter;
     db: Db;
   }
@@ -81,10 +78,11 @@ export async function buildApp(): Promise<FastifyInstance> {
   app.storage = storage;
 
   // Services
-  const authService = new AuthService();
   const requestService = new RequestService(requestRepo, storage);
-  app.authService = authService;
   app.requestService = requestService;
+
+  // Backfill protocolo for existing records missing it
+  await requestService.backfillProtocols();
 
   // Health check
   app.get('/health', async () => ({ status: 'ok', timestamp: new Date().toISOString() }));

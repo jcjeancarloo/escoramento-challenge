@@ -12,6 +12,7 @@ export class RequestRepository {
   async createIndexes(): Promise<void> {
     await this.collection.createIndex({ requestId: 1 }, { unique: true });
     await this.collection.createIndex({ consultationTokenHash: 1 }, { unique: true });
+    await this.collection.createIndex({ protocol: 1 }, { unique: true });
     await this.collection.createIndex({ status: 1, createdAt: -1 });
   }
 
@@ -24,12 +25,33 @@ export class RequestRepository {
     return this.collection.findOne({ requestId });
   }
 
+  async findByProtocol(protocol: string): Promise<WithId<RequestDocument> | null> {
+    return this.collection.findOne({ protocol });
+  }
+
   async findByRequestIdAndTokenHash(requestId: string, tokenHash: string): Promise<WithId<RequestDocument> | null> {
     return this.collection.findOne({ requestId, consultationTokenHash: tokenHash });
   }
 
   async findById(id: string): Promise<WithId<RequestDocument> | null> {
     return this.collection.findOne({ _id: new ObjectId(id) });
+  }
+
+  async backfillProtocols(): Promise<number> {
+    const docs = await this.collection.find({ protocol: { $exists: false } }).toArray();
+    let filled = 0;
+    for (const doc of docs) {
+      const protocol = generateProtocol();
+      // Ensure uniqueness
+      const existing = await this.collection.findOne({ protocol });
+      if (existing) continue;
+      await this.collection.updateOne(
+        { _id: doc._id },
+        { $set: { protocol } },
+      );
+      filled++;
+    }
+    return filled;
   }
 
   async findPaginated(
@@ -144,3 +166,15 @@ export class RequestRepository {
     };
   }
 }
+
+function generateProtocol(): string {
+  const year = new Date().getFullYear();
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789';
+  let suffix = '';
+  for (let i = 0; i < 6; i++) {
+    suffix += chars[Math.floor(Math.random() * chars.length)];
+  }
+  return `ESC-${year}-${suffix}`;
+}
+
+export { generateProtocol };
