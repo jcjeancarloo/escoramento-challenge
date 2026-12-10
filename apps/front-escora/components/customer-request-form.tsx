@@ -2,6 +2,7 @@
 
 import { HttpError } from "@/lib/api/http";
 import { useCreateRequest } from "@/lib/queries/customer";
+import { saveConfirmationCredentials } from "@/lib/confirmation-storage";
 import {
   createRequestSchema,
   MAX_FILES,
@@ -108,9 +109,11 @@ export function CustomerRequestForm() {
       files.forEach((file) => formData.append("files", file));
 
       const response = await createRequest.mutateAsync({ data, files });
-      router.push(
-        `/customer/confirmation?requestId=${encodeURIComponent(response.requestId)}&token=${encodeURIComponent(response.consultationToken)}`,
-      );
+      saveConfirmationCredentials({
+        protocol: response.protocol,
+        consultationToken: response.consultationToken,
+      });
+      router.push('/customer/confirmation');
     } catch (error: unknown) {
       if (error instanceof HttpError) {
         if (error.status === 400 && error.body && typeof error.body === "object") {

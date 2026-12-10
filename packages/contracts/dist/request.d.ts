@@ -18,26 +18,30 @@ export declare const CreateRequestSchema: z.ZodObject<{
 export type CreateRequestInput = z.infer<typeof CreateRequestSchema>;
 export declare const CreateRequestResponseSchema: z.ZodObject<{
     requestId: z.ZodString;
+    protocol: z.ZodString;
     consultationToken: z.ZodString;
     status: z.ZodEnum<["PENDING", "UNDER_REVIEW", "APPROVED", "CANCELLED"]>;
     createdAt: z.ZodString;
     message: z.ZodString;
 }, "strip", z.ZodTypeAny, {
-    message: string;
     status: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
+    message: string;
     requestId: string;
+    protocol: string;
     consultationToken: string;
     createdAt: string;
 }, {
-    message: string;
     status: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
+    message: string;
     requestId: string;
+    protocol: string;
     consultationToken: string;
     createdAt: string;
 }>;
 export type CreateRequestResponse = z.infer<typeof CreateRequestResponseSchema>;
 export declare const RequestResponseSchema: z.ZodObject<{
     requestId: z.ZodString;
+    protocol: z.ZodString;
     status: z.ZodEnum<["PENDING", "UNDER_REVIEW", "APPROVED", "CANCELLED"]>;
     customer: z.ZodObject<{
         name: z.ZodString;
@@ -84,13 +88,13 @@ export declare const RequestResponseSchema: z.ZodObject<{
         at: string;
         from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
         to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-        by: "customer" | "admin";
+        by: "admin" | "customer";
         adminId?: string | undefined;
     }, {
         at: string;
         from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
         to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-        by: "customer" | "admin";
+        by: "admin" | "customer";
         adminId?: string | undefined;
     }>, "many">;
 }, "strip", z.ZodTypeAny, {
@@ -102,6 +106,7 @@ export declare const RequestResponseSchema: z.ZodObject<{
     };
     description: string;
     requestId: string;
+    protocol: string;
     createdAt: string;
     attachments: {
         fileId: string;
@@ -115,7 +120,7 @@ export declare const RequestResponseSchema: z.ZodObject<{
         at: string;
         from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
         to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-        by: "customer" | "admin";
+        by: "admin" | "customer";
         adminId?: string | undefined;
     }[];
 }, {
@@ -127,6 +132,7 @@ export declare const RequestResponseSchema: z.ZodObject<{
     };
     description: string;
     requestId: string;
+    protocol: string;
     createdAt: string;
     attachments: {
         fileId: string;
@@ -140,7 +146,7 @@ export declare const RequestResponseSchema: z.ZodObject<{
         at: string;
         from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
         to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-        by: "customer" | "admin";
+        by: "admin" | "customer";
         adminId?: string | undefined;
     }[];
 }>;

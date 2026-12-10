@@ -81,13 +81,13 @@ export declare const StatusTransitionSchema: z.ZodObject<{
     at: string;
     from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
     to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-    by: "customer" | "admin";
+    by: "admin" | "customer";
     adminId?: string | undefined;
 }, {
     at: string;
     from: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
     to: "PENDING" | "UNDER_REVIEW" | "APPROVED" | "CANCELLED";
-    by: "customer" | "admin";
+    by: "admin" | "customer";
     adminId?: string | undefined;
 }>;
 export type StatusTransition = z.infer<typeof StatusTransitionSchema>;

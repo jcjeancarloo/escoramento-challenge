@@ -8,6 +8,7 @@ export const CreateRequestSchema = z.object({
 });
 export const CreateRequestResponseSchema = z.object({
     requestId: z.string().uuid(),
+    protocol: z.string(),
     consultationToken: z.string(),
     status: StatusEnum,
     createdAt: z.string().datetime(),
@@ -15,6 +16,7 @@ export const CreateRequestResponseSchema = z.object({
 });
 export const RequestResponseSchema = z.object({
     requestId: z.string().uuid(),
+    protocol: z.string(),
     status: StatusEnum,
     customer: z.object({
         name: z.string(),

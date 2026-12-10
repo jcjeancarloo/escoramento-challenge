@@ -5,6 +5,7 @@ export const TrackQuerySchema = z.object({
 });
 export const TrackResponseSchema = z.object({
     requestId: z.string().uuid(),
+    protocol: z.string(),
     status: StatusEnum,
     createdAt: z.string().datetime(),
     updatedAt: z.string().datetime(),
