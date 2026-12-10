@@ -38,7 +38,9 @@ export function useTrackRequest() {
       const response = await http.get<TrackResponse>(
         `/api/public/requests/${encodeURIComponent(variables.protocol)}/track?token=${encodeURIComponent(variables.token)}`,
       )
-      return TrackResponseSchema.parse(response)
+      // A API confirma o rastreamento sem repetir o protocolo (o cliente já o possui).
+      // Normaliza a resposta para satisfazer o contrato TrackResponse.
+      return TrackResponseSchema.parse({ ...response, protocol: variables.protocol })
     },
   })
 }
