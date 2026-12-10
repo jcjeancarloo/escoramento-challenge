@@ -60,11 +60,17 @@ export function CustomerTracking() {
   const [token, setToken] = useState('')
   const [attempted, setAttempted] = useState(false)
 
-  const { data: request, isLoading, error } = useTrackRequest({ protocol: id || null, token: token || null })
+  const trackRequest = useTrackRequest()
+
+  const isLoading = trackRequest.isPending
+  const error = trackRequest.error
+  const request = trackRequest.data
 
   function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
+    if (!id || !token) return
     setAttempted(true)
+    trackRequest.mutate({ protocol: id, token: token })
   }
 
   return (
