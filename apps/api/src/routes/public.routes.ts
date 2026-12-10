@@ -97,6 +97,7 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
 
     return reply.code(201).send({
       requestId: createdRequest.requestId,
+      protocol: createdRequest.protocol,
       consultationToken,
       status: createdRequest.status,
       createdAt: createdRequest.createdAt.toISOString(),
@@ -104,9 +105,9 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
     });
   });
 
-  app.get('/requests/:requestId/track', {
+  app.get('/requests/:protocol/track', {
     schema: {
-      params: z.object({ requestId: z.string().uuid() }),
+      params: z.object({ protocol: z.string() }),
       querystring: TrackQuerySchema,
       response: {
         200: TrackResponseSchema,
@@ -115,9 +116,9 @@ export const publicRoutes: FastifyPluginAsync = async (app) => {
       },
     },
   }, async (request, reply) => {
-    const params = request.params as { requestId: string };
+    const params = request.params as { protocol: string };
     const query = request.query as { token: string };
-    const doc = await requestService.getRequestForTracking(params.requestId, query.token);
+    const doc = await requestService.getRequestForTracking(params.protocol, query.token);
     if (!doc) {
       return reply.code(404).send({ statusCode: 404, error: 'Not Found', message: 'Request not found or invalid token' });
     }

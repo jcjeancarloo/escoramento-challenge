@@ -42,7 +42,7 @@ export function TrackingResult({ request }: { request: TrackResponse }) {
       <div className="result-heading flex items-start justify-between gap-[10px]">
         <div className="flex flex-col">
           <span className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[max(11px,1em)] font-[700] leading-[1.4] tracking-[1.25px]">RESULTADO DA CONSULTA</span>
-          <h2 className="font-mono text-[15px]">{request.requestId}</h2>
+          <h2 className="font-mono text-[15px]">{request.protocol}</h2>
         </div>
         <span className={statusClasses(request.status)}>{statusCopy[request.status].label}</span>
       </div>
@@ -60,7 +60,7 @@ export function CustomerTracking() {
   const [token, setToken] = useState('')
   const [attempted, setAttempted] = useState(false)
 
-  const { data: request, isLoading, error } = useTrackRequest({ requestId: id || null, token: token || null })
+  const { data: request, isLoading, error } = useTrackRequest({ protocol: id || null, token: token || null })
 
   function lookup(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
@@ -78,7 +78,7 @@ export function CustomerTracking() {
       <div className="page-intro mb-[32px] mt-[32px]">
         <div className="eyebrow flex items-center gap-[9px] text-[var(--muted-foreground)] text-[max(11px,1em)] font-[700] leading-[1.4] tracking-[1.25px]"><span /> ACOMPANHAMENTO</div>
         <h1 className="mt-[15px] mb-[12px] text-[clamp(43px,6.2vw,64px)] tracking-[-3.6px]">Onde está<br />seu pedido?</h1>
-        <p className="max-w-[470px] text-[var(--muted-foreground)] text-[13px] leading-[1.65]">Use o identificador e o token apresentados na confirmação.</p>
+        <p className="max-w-[470px] text-[var(--muted-foreground)] text-[13px] leading-[1.65]">Use o protocolo e o token apresentados na confirmação.</p>
       </div>
       <div className="tracking-grid grid grid-cols-[minmax(300px,390px)_minmax(0,1fr)] items-start gap-[18px]">
         <form className="tracking-form bg-card border border-border rounded-[9px] p-[22px]" onSubmit={lookup}>
@@ -86,12 +86,12 @@ export function CustomerTracking() {
           <h2 className="text-[16px]">Consultar solicitação</h2>
           <p className="mt-[5px] text-[var(--muted-foreground)] text-[10px]">Não é necessário criar uma conta.</p>
           <label className="field flex flex-col gap-8 text-[var(--foreground)] text-[12px] font-[650] min-w-0 mt-[14px]">
-            <span>Identificador</span>
+            <span>Número da solicitação</span>
             <input
               required
               value={id}
               onChange={(event) => setId(event.target.value)}
-              placeholder="ESC-2026-XXXXXXXX"
+              placeholder="Ex.: ESC-2026-8K4P2M"
               autoComplete="off"
               className="w-full min-h-[41px] px-[10px] py-[10px] border border-border rounded-[5px] bg-background text-[var(--foreground)] text-[11px] outline-none focus:border-[var(--accent)] placeholder:[color:var(--muted-foreground)] [&[aria-invalid='true']]:border-[var(--danger)]"
             />
@@ -134,7 +134,7 @@ export function CustomerTracking() {
           <aside className="tracking-help p-[20px] p-[6px]">
             <span className="help-icon w-[34px] h-[34px] grid place-items-center rounded-[7px] bg-[var(--surface-raised)] text-[var(--accent)] mb-[13px]"><Clock3 size={18} /></span>
             <h3 className="text-[13px]">Credenciais do pedido</h3>
-            <p className="max-w-[300px] mt-[8px] text-[var(--muted-foreground)] text-[10px] leading-[1.65]">O identificador e o token são exibidos uma única vez na confirmação. Sem eles, o pedido não pode ser consultado.</p>
+            <p className="max-w-[300px] mt-[8px] text-[var(--muted-foreground)] text-[10px] leading-[1.65]">O protocolo e o token são exibidos uma única vez na confirmação. Sem eles, o pedido não pode ser consultado.</p>
             <Link className="text-action inline-flex items-center gap-[7px] text-[var(--foreground)] text-[10px] font-bold" href="/customer/new">
               Criar solicitação <ArrowRight size={14} />
             </Link>

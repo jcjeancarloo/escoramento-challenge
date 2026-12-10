@@ -117,10 +117,10 @@ NEXT_PUBLIC_API_URL=http://localhost:3001
 ```
 
 ## Credenciais Padrão do Admin
-- **Email**: `admin@escoramento.local`
-- **Senha**: `admin123`
+- **Email**: `admin@escora.demo`
+- **Senha**: `escora123`
 
-> **Nota**: A autenticação de admin é um **mecanismo simulado** explicitamente documentado como simplificação do desafio. Usa JWT com cookies HttpOnly e hash de senha bcrypt, mas não possui registro, recuperação de senha, RBAC ou suporte multi-usuário.
+> **Nota**: A autenticação de admin é **simulada** (não usa JWT nem cookies HttpOnly). A sessão é mantida em `sessionStorage` do navegador com as credenciais de demonstração acima. Não há registro, recuperação de senha, RBAC ou suporte multi-usuário.
 
 ## Documentação da API
 
@@ -168,14 +168,12 @@ Resposta (200):
 }
 ```
 
-### Endpoints Administrativos (Protegidos)
+### Endpoints Administrativos
 
-Todos os endpoints administrativos requerem autenticação via cookie HttpOnly (obtido no login).
+Os endpoints administrativos são acessados pelo painel web (sem autenticação de API — sessão simulada no frontend).
 
 | Método | Caminho | Descrição |
 |--------|---------|-----------|
-| `POST` | `/api/admin/auth/login` | Login do admin (define cookie HttpOnly) |
-| `POST` | `/api/admin/auth/logout` | Limpa cookie de autenticação |
 | `GET` | `/api/admin/requests` | Lista paginada com filtro de status |
 | `GET` | `/api/admin/requests/:id` | Detalhe da solicitação com anexos |
 | `PATCH` | `/api/admin/requests/:id` | Atualiza campos do cliente + descrição |
@@ -184,37 +182,27 @@ Todos os endpoints administrativos requerem autenticação via cookie HttpOnly (
 | `DELETE` | `/api/admin/requests/:id/attachments/:fileId` | Remove anexo |
 | `GET` | `/api/admin/requests/:id/attachments/:fileId` | Obtém URL de download assinada (expira em 5 min) |
 
-#### Login do Admin
+#### Listar Solicitações
 ```bash
-curl -X POST http://localhost:3001/api/admin/auth/login \
-  -H "Content-Type: application/json" \
-  -d '{"email":"admin@escoramento.local","password":"admin123"}' \
-  -c cookies.txt  # salva cookie
-```
-
-#### Listar Solicitações (com cookie)
-```bash
-curl -b cookies.txt "http://localhost:3001/api/admin/requests?page=1&limit=20&status=PENDING"
+curl "http://localhost:3001/api/admin/requests?page=1&limit=20&status=PENDING"
 ```
 
 #### Obter Detalhe da Solicitação
 ```bash
-curl -b cookies.txt "http://localhost:3001/api/admin/requests/<requestId>"
+curl "http://localhost:3001/api/admin/requests/<requestId>"
 ```
 
 #### Alterar Status
 ```bash
-curl -X PATCH -b cookies.txt \
+curl -X PATCH "http://localhost:3001/api/admin/requests/<requestId>/status" \
   -H "Content-Type: application/json" \
-  -d '{"status":"UNDER_REVIEW"}' \
-  "http://localhost:3001/api/admin/requests/<requestId>/status"
+  -d '{"status":"UNDER_REVIEW"}'
 ```
 
 #### Upload de Anexo
 ```bash
-curl -X POST -b cookies.txt \
-  -F "file=@document.pdf" \
-  "http://localhost:3001/api/admin/requests/<requestId>/attachments"
+curl -X POST "http://localhost:3001/api/admin/requests/<requestId>/attachments" \
+  -F "file=@document.pdf"
 ```
 
 ## Configuração do MongoDB
@@ -328,8 +316,9 @@ plugins/     → Plugins Fastify: MongoDB, S3, multipart
 - Resposta exclui PII e anexos
 
 **Área administrativa (simulada):**
-- Usuário admin único via variáveis de ambiente (`ADMIN_EMAIL`, `ADMIN_PASSWORD_HASH`)
-- JWT HS256 em cookie HttpOnly, Secure, SameSite=Strict (15min access, 7d refresh)
+- Login simulado com credenciais fixas (`admin@escora.demo` / `escora123`)
+- Sessão mantida em `sessionStorage` do navegador
+- Nenhum JWT, cookie ou token de API é usado no frontend admin
 - Documentado como simplificação do desafio — sem registro, reset ou RBAC
 
 ### Upload de Arquivos e Integração S3

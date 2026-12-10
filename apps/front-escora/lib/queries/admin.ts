@@ -7,8 +7,6 @@ import {
 } from '@tanstack/react-query'
 import { useAdminSession } from '@/components/providers/admin-session-provider'
 import {
-  adminLogin,
-  adminLogout,
   getStats,
   listRequests,
   getRequest,
@@ -27,38 +25,10 @@ export type { RequestListItem, RequestListResponse, RequestResponse }
 // ---------------------------------------------------------------------------
 
 export const adminKeys = {
-  login: ['admin', 'auth'] as const,
   stats: ['admin', 'stats'] as const,
   requests: (page: number, limit: number, status?: string) =>
     ['admin', 'requests', page, limit, status ?? 'ALL'] as const,
   request: (id: string) => ['admin', 'request', id] as const,
-}
-
-// ---------------------------------------------------------------------------
-// useAdminLogin
-// ---------------------------------------------------------------------------
-
-export function useAdminLogin(
-  options?: Omit<
-    UseMutationOptions<
-      Awaited<ReturnType<typeof adminLogin>>,
-      Error,
-      Parameters<typeof adminLogin>[0],
-      unknown
-    >,
-    'mutationFn'
-  >,
-) {
-  const { setToken } = useAdminSession()
-
-  return useMutation({
-    ...options,
-    mutationFn: adminLogin,
-    onSuccess: (data) => {
-      setToken(data.accessToken)
-      ;(options?.onSuccess as any)?.(data)
-    },
-  })
 }
 
 // ---------------------------------------------------------------------------
@@ -76,12 +46,10 @@ export function useAdminStats(
     'queryKey' | 'queryFn' | 'enabled'
   >,
 ) {
-  const { token } = useAdminSession()
-
   return useQuery({
     queryKey: adminKeys.stats,
-    queryFn: () => getStats(token!),
-    enabled: !!token,
+    queryFn: () => getStats(),
+    enabled: true,
     ...options,
   })
 }
@@ -102,15 +70,14 @@ export function useAdminRequests(
     'queryKey' | 'queryFn' | 'enabled'
   >,
 ) {
-  const { token } = useAdminSession()
   const page = params.page ?? 1
   const limit = params.limit ?? 20
   const status = params.status ?? 'ALL'
 
   return useQuery({
     queryKey: adminKeys.requests(page, limit, status),
-    queryFn: () => listRequests({ page, limit, status }, token!),
-    enabled: !!token,
+    queryFn: () => listRequests({ page, limit, status }),
+    enabled: true,
     ...options,
   })
 }
@@ -131,12 +98,10 @@ export function useAdminRequest(
     'queryKey' | 'queryFn' | 'enabled'
   >,
 ) {
-  const { token } = useAdminSession()
-
   return useQuery({
     queryKey: adminKeys.request(id),
-    queryFn: () => getRequest(id, token!),
-    enabled: !!id && !!token,
+    queryFn: () => getRequest(id),
+    enabled: !!id,
     ...options,
   })
 }
@@ -156,12 +121,11 @@ export function useUpdateRequest(
     'mutationFn'
   >,
 ) {
-  const { token } = useAdminSession()
   const client = useQueryClient()
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, data }) => updateRequest(id, data, token!),
+    mutationFn: ({ id, data }) => updateRequest(id, data),
     onSuccess: (_data, variables) => {
       client.invalidateQueries({ queryKey: adminKeys.requests(1, 20, 'ALL') })
       client.invalidateQueries({ queryKey: adminKeys.request(variables.id) })
@@ -185,12 +149,11 @@ export function useChangeStatus(
     'mutationFn'
   >,
 ) {
-  const { token } = useAdminSession()
   const client = useQueryClient()
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, status }) => changeStatus(id, status, token!),
+    mutationFn: ({ id, status }) => changeStatus(id, status),
     onSuccess: (_data, variables) => {
       client.invalidateQueries({ queryKey: adminKeys.requests(1, 20, 'ALL') })
       client.invalidateQueries({ queryKey: adminKeys.request(variables.id) })
@@ -214,12 +177,11 @@ export function useUploadAttachment(
     'mutationFn'
   >,
 ) {
-  const { token } = useAdminSession()
   const client = useQueryClient()
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, file }) => uploadAttachment(id, file, token!),
+    mutationFn: ({ id, file }) => uploadAttachment(id, file),
     onSuccess: (_data, variables) => {
       client.invalidateQueries({ queryKey: adminKeys.request(variables.id) })
       ;(options?.onSuccess as any)?.(_data, variables)
@@ -242,11 +204,9 @@ export function useDownloadAttachment(
     'mutationFn'
   >,
 ) {
-  const { token } = useAdminSession()
-
   return useMutation({
     mutationFn: ({ id, fileId }) =>
-      getAttachmentUrl(id, fileId, token!).then((res) => res.url),
+      getAttachmentUrl(id, fileId).then((res) => res.url),
     ...options,
   })
 }
@@ -266,12 +226,11 @@ export function useDeleteAttachment(
     'mutationFn'
   >,
 ) {
-  const { token } = useAdminSession()
   const client = useQueryClient()
 
   return useMutation({
     ...options,
-    mutationFn: ({ id, fileId }) => deleteAttachment(id, fileId, token!),
+    mutationFn: ({ id, fileId }) => deleteAttachment(id, fileId),
     onSuccess: (_data, variables) => {
       client.invalidateQueries({ queryKey: adminKeys.request(variables.id) })
       ;(options?.onSuccess as any)?.(_data, variables)
@@ -286,14 +245,13 @@ export function useDeleteAttachment(
 export function useAdminLogout(
   options?: Omit<UseMutationOptions<void, Error, void, unknown>, 'mutationFn'>,
 ) {
-  const { setToken } = useAdminSession()
+  const { logout } = useAdminSession()
   const client = useQueryClient()
 
   return useMutation({
     ...options,
-    mutationFn: adminLogout,
+    mutationFn: logout,
     onSuccess: () => {
-      setToken(null)
       client.clear()
       ;(options?.onSuccess as any)?.()
     },

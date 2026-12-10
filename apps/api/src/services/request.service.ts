@@ -6,6 +6,7 @@ import { StorageAdapter } from '../plugins/storage.adapter.js';
 import { randomUUID } from 'crypto';
 import bcrypt from 'bcryptjs';
 import { Readable } from 'stream';
+import { generateProtocol } from '../repositories/request.repository.js';
 
 export interface CreateRequestInput {
   name: string;
@@ -28,12 +29,14 @@ export class RequestService {
 
   async createRequest(input: CreateRequestInput): Promise<CreateRequestResult> {
     const requestId = randomUUID();
+    const protocol = generateProtocol();
     const consultationToken = randomUUID().replace(/-/g, '');
     const consultationTokenHash = await bcrypt.hash(consultationToken, 12);
     const now = new Date();
 
     const request: RequestDocument = {
       requestId,
+      protocol,
       consultationTokenHash,
       status: 'PENDING',
       customer: {
@@ -57,8 +60,8 @@ export class RequestService {
     return { request: created, consultationToken };
   }
 
-  async getRequestForTracking(requestId: string, token: string): Promise<RequestDocument | null> {
-    const doc = await this.repository.findByRequestId(requestId);
+  async getRequestForTracking(protocol: string, token: string): Promise<RequestDocument | null> {
+    const doc = await this.repository.findByProtocol(protocol);
     if (!doc) return null;
 
     const valid = await bcrypt.compare(token, doc.consultationTokenHash);
@@ -77,6 +80,10 @@ export class RequestService {
 
   async getStats() {
     return this.repository.getStats();
+  }
+
+  async backfillProtocols(): Promise<number> {
+    return this.repository.backfillProtocols();
   }
 
   async updateRequest(

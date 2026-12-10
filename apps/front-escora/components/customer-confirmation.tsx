@@ -5,20 +5,20 @@ import { ArrowRight, Check, Clipboard, LockKeyhole } from 'lucide-react'
 import { useState } from 'react'
 
 interface CustomerConfirmationProps {
-  requestId: string | null
+  protocol: string | null
   token: string | null
 }
 
-export function CustomerConfirmation({ requestId, token }: CustomerConfirmationProps) {
+export function CustomerConfirmation({ protocol, token }: CustomerConfirmationProps) {
   const [copied, setCopied] = useState(false)
 
   async function copyCredentials() {
-    if (!requestId || !token) return
-    await navigator.clipboard.writeText(`Identificador: ${requestId}\nToken: ${token}`)
+    if (!protocol || !token) return
+    await navigator.clipboard.writeText(`Protocolo: ${protocol}\nToken: ${token}`)
     setCopied(true)
   }
 
-  if (!requestId || !token) {
+  if (!protocol || !token) {
     return (
       <section className="confirmation-page flex items-center justify-center min-h-[69vh] w-[min(1040px,calc(100%-52px))] mx-auto pb-[82px] pt-[32px]">
         <div className="confirmation-card bg-card border border-border rounded-[9px] p-[clamp(24px,5vw,42px)] w-[min(610px,100%)]">
@@ -43,8 +43,8 @@ export function CustomerConfirmation({ requestId, token }: CustomerConfirmationP
         <p className="text-[var(--muted-foreground)] text-[12px] leading-[1.7]">Guarde as credenciais abaixo para acompanhar o andamento do pedido.</p>
         <div className="credential-box mt-[23px] px-[15px] flex flex-col gap-[15px] border border-border rounded-[6px] bg-background">
           <div className="flex flex-col gap-[5px]">
-            <span className="text-[var(--muted-foreground)] text-[8px] font-[700] tracking-[0.9px]">IDENTIFICADOR</span>
-            <strong className="text-[12px] overflow-anywhere">{requestId}</strong>
+            <span className="text-[var(--muted-foreground)] text-[8px] font-[700] tracking-[0.9px]">NÚMERO DA SOLICITAÇÃO</span>
+            <strong className="text-[12px] overflow-anywhere">{protocol}</strong>
           </div>
           <div className="flex flex-col gap-[5px]">
             <span className="text-[var(--muted-foreground)] text-[8px] font-[700] tracking-[0.9px]">TOKEN DE ACOMPANHAMENTO</span>
@@ -54,7 +54,7 @@ export function CustomerConfirmation({ requestId, token }: CustomerConfirmationP
             <Clipboard size={15} /> {copied ? 'Copiado' : 'Copiar credenciais'}
           </button>
         </div>
-        <div className="confirmation-caveat mt-[15px] flex gap-[8px] text-[var(--muted-foreground)] text-[9px] leading-[1.5] items-center gap-[8px]"><LockKeyhole size={15} /> O identificador e o token são necessários para consultar o pedido.</div>
+        <div className="confirmation-caveat mt-[15px] flex gap-[8px] text-[var(--muted-foreground)] text-[9px] leading-[1.5] items-center gap-[8px]"><LockKeyhole size={15} /> O protocolo e o token são necessários para consultar o pedido.</div>
         <div className="confirmation-actions mt-[20px] flex items-center gap-[18px] flex-wrap">
           <Link className="button button-primary min-h-[42px] px-4 inline-flex items-center justify-center gap-[9px] text-[10px] font-bold rounded-[5px] border-transparent bg-accent text-background hover:-translate-y-[1px] transition-transform duration-166" href="/customer/track">
             Acompanhar pedido <ArrowRight size={16} />

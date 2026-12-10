@@ -5,8 +5,8 @@ import { LockKeyhole } from 'lucide-react'
 import { useAdminSession } from '@/components/providers/admin-session-provider'
 
 export function AdminGuard({ children }: { children: React.ReactNode }) {
-  const { token } = useAdminSession()
-  if (!token) return (
+  const { isAuthenticated } = useAdminSession()
+  if (!isAuthenticated) return (
     <section className="access-gate bg-card border border-border rounded-[9px] max-w-[520px] mx-auto px-[26px] pt-[55px] pb-[55px] text-center">
       <span className="gate-icon w-[43px] h-[43px] grid place-items-center rounded-[8px] bg-[var(--surface-raised)] text-[var(--accent)] mb-[15px]"><LockKeyhole size={20} /></span>
       <h1 className="mt-[0] mb-[8px] text-[21px] tracking-[-0.7px]">Acesso restrito</h1>

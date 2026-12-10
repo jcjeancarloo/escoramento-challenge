@@ -12,7 +12,7 @@ import {
 
 export const customerKeys = {
   request: () => ['customer', 'request'] as const,
-  track: (requestId: string, token: string) => ['customer', 'track', requestId, token] as const,
+  track: (protocol: string, token: string) => ['customer', 'track', protocol, token] as const,
 }
 
 export interface CreateRequestVariables {
@@ -38,21 +38,21 @@ export function useCreateRequest() {
 }
 
 export interface TrackRequestQuery {
-  requestId: string | null
+  protocol: string | null
   token: string | null
 }
 
-export function useTrackRequest({ requestId, token }: TrackRequestQuery) {
+export function useTrackRequest({ protocol, token }: TrackRequestQuery) {
   return useQuery({
-    queryKey: customerKeys.track(requestId ?? '', token ?? ''),
+    queryKey: customerKeys.track(protocol ?? '', token ?? ''),
     queryFn: async ({ signal }) => {
       const response = await http.get<TrackResponse>(
-        `/api/public/requests/${encodeURIComponent(requestId!)}/track?token=${encodeURIComponent(token!)}`,
+        `/api/public/requests/${encodeURIComponent(protocol!)}/track?token=${encodeURIComponent(token!)}`,
         { signal },
       )
       return TrackResponseSchema.parse(response)
     },
-    enabled: !!requestId && !!token,
+    enabled: !!protocol && !!token,
     staleTime: 5000,
     retry: 1,
   })

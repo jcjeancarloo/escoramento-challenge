@@ -9,7 +9,6 @@ import {
 } from 'lucide-react'
 import { useDemoStore } from '@/components/demo-store'
 import { useAdminSession } from '@/components/providers/admin-session-provider'
-import { useAdminLogout } from '@/lib/queries/admin'
 
 function ThemeToggle({ theme, toggleTheme }: { theme: 'dark' | 'light'; toggleTheme: () => void }) {
   return (
@@ -60,16 +59,11 @@ export function CustomerShell({ children }: { children: React.ReactNode }) {
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
-  const { token, setToken } = useAdminSession()
-  const { mutate: logout, isPending: logoutPending } = useAdminLogout({
-    onSuccess: () => {
-      setToken(null)
-    },
-  })
+  const { isAuthenticated, logout } = useAdminSession()
   const [theme, setTheme] = useState<'dark' | 'light'>('dark')
   const pathname = usePathname()
   const selectedId = pathname.split('/')[3]
-  const showAdminNavigation = !!token && !pathname.startsWith('/admin/login')
+  const showAdminNavigation = isAuthenticated && !pathname.startsWith('/admin/login')
   const navLinkClass = (active: boolean) => active
     ? 'bg-[var(--surface)] text-[var(--foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[10px] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
     : 'text-[var(--muted-foreground)] min-h-[38px] px-[10px] flex items-center gap-[10px] rounded-[5px] text-[10px] font-[600] hover:bg-[var(--surface-raised)] hover:text-[var(--foreground)] transition-all duration-166'
@@ -104,8 +98,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               </div>
               <button
                 className="icon-button w-[30px] h-[30px] flex-none grid place-items-center border border-transparent rounded-[5px] bg-transparent text-[var(--muted-foreground)] hover:border-[var(--border)] hover:text-[var(--foreground)] transition-transform duration-166"
-                onClick={() => { logout(); setToken(null) }}
-                disabled={logoutPending}
+                onClick={() => { logout() }}
                 aria-label="Encerrar sessão"
               >
                 <LogOut size={16} />
@@ -126,8 +119,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               {showAdminNavigation && (
                 <button
                   className="top-logout inline-flex items-center gap-[7px] border-0 bg-transparent text-[var(--muted-foreground)] text-[11px] font-[600] whitespace-nowrap hover:text-[var(--foreground)] transition-color duration-166"
-                  onClick={() => { logout(); setToken(null) }}
-                  disabled={logoutPending}
+                  onClick={() => { logout() }}
                 >
                   <LogOut size={15} /><span>Sair</span>
                 </button>
