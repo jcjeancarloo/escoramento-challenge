@@ -5,6 +5,7 @@ COPY . .
 RUN corepack enable pnpm && pnpm install
 RUN pnpm --filter=@escoramento/api build
 RUN pnpm deploy --filter=@escoramento/api --prod /app/deploy
+RUN cp -r /app/apps/api/dist /app/deploy/dist
 
 # Runtime stage
 FROM node:22-alpine AS runner
